@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Item - Trading System</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/public/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <%- include('../partials/navbar') %>
+
+    <!-- Flash Messages -->
+    <%- include('../partials/messages') %>
+
+    <!-- Main Content -->
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h6 class="mb-0">
+                            <i class="fas fa-user me-2"></i>
+                            User Menu
+                        </h6>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        <a href="/dashboard" class="list-group-item list-group-item-action">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                        <a href="/items" class="list-group-item list-group-item-action">
+                            <i class="fas fa-globe me-2"></i>Browse Items
+                        </a>
+                        <a href="/items/my-items" class="list-group-item list-group-item-action active">
+                            <i class="fas fa-box me-2"></i>My Items
+                        </a>
+                        <a href="/items/create" class="list-group-item list-group-item-action">
+                            <i class="fas fa-plus me-2"></i>Create Item
+                        </a>
+                        <a href="/trades" class="list-group-item list-group-item-action">
+                            <i class="fas fa-handshake me-2"></i>My Trades
+                        </a>
+                        <a href="/profile" class="list-group-item list-group-item-action">
+                            <i class="fas fa-user-edit me-2"></i>Profile
+                        </a>
+                        <a href="/chat" class="list-group-item list-group-item-action">
+                            <i class="fas fa-comments me-2"></i>Chat
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10">
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <h1 class="h2 mb-3">
+                            <i class="fas fa-edit me-2"></i>
+                            Edit Item
+                        </h1>
+                        <p class="text-muted">Update your item information</p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <a href="/items/my-items" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>
+                            Back to My Items
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Edit Item Form -->
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    Item Information
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="editItemForm" method="POST" action="/items/<%= item.id %>/edit" enctype="multipart/form-data">
+                                    <!-- Basic Information -->
+                                    <div class="row mb-3">
+                                        <div class="col-md-12">
+                                            <label for="title" class="form-label">Item Title *</label>
+                                            <input type="text" class="form-control" id="title" name="title" value="<%= item.title %>" required>
+                                            <div class="form-text">Enter a clear, descriptive title for your item</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <div class="col-md-12">
+                                            <label for="description" class="form-label">Description *</label>
+                                            <textarea class="form-control" id="description" name="description" rows="4" required><%= item.description %></textarea>
+                                            <div class="form-text">Provide detailed information about your item</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Condition and Price -->
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="condition" class="form-label">Condition *</label>
+                                            <select class="form-select" id="condition" name="condition" required>
+                                                <option value="">Select condition</option>
+                                                <option value="NEW" <%= item.condition === 'NEW' ? 'selected' : '' %>>New</option>
+                                                <option value="LIKE_NEW" <%= item.condition === 'LIKE_NEW' ? 'selected' : '' %>>Like New</option>
+                                                <option value="GOOD" <%= item.condition === 'GOOD' ? 'selected' : '' %>>Good</option>
+                                                <option value="FAIR" <%= item.condition === 'FAIR' ? 'selected' : '' %>>Fair</option>
+                                                <option value="POOR" <%= item.condition === 'POOR' ? 'selected' : '' %>>Poor</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="price" class="form-label">Item Value (₱) *</label>
+                                            <input type="number" class="form-control" id="price" name="price" min="0" step="0.01" value="<%= item.price %>" required>
+                                            <div class="form-text">Estimate the monetary value of your item for trading purposes.</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Current Images -->
+                                    <%
+                                        let currentImages = [];
+                                        try {
+                                            if (item.images) {
+                                                currentImages = typeof item.images === 'string' ? JSON.parse(item.images) : item.images;
+                                            }
+                                        } catch (e) {
+                                            currentImages = [];
+                                        }
+                                    %>
+                                    <% if (currentImages && currentImages.length > 0) { %>
+                                        <div class="row mb-3">
+                                            <div class="col-12">
+                                                <label class="form-label">Current Images</label>
+                                                <div class="d-flex flex-wrap gap-2">
+                                                    <% currentImages.forEach((image, index) => { %>
+                                                        <div class="position-relative">
+                                                            <img src="<%= image %>" alt="Current image" class="img-thumbnail" style="width: 100px; height: 100px; object-fit: cover;">
+                                                        </div>
+                                                    <% }) %>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    <% } %>
+
+                                    <!-- Image Upload -->
+                                    <div class="row mb-3">
+                                        <div class="col-md-12">
+                                            <label for="images" class="form-label">Upload New Images (Optional)</label>
+                                            <input type="file" class="form-control" id="images" name="images" multiple accept="image/*">
+                                            <div class="form-text">Upload new images to replace current ones. Leave empty to keep existing images. Max 5 images, 5MB each.</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Image Preview -->
+                                    <div class="row mb-3" id="imagePreviewContainer" style="display: none;">
+                                        <div class="col-12">
+                                            <label class="form-label">New Image Preview</label>
+                                            <div id="imagePreview" class="d-flex flex-wrap gap-2"></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Form Actions -->
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <div class="d-flex gap-2">
+                                                <button type="submit" class="btn btn-primary">
+                                                    <i class="fas fa-save me-2"></i>
+                                                    Update Item
+                                                </button>
+                                                <button type="button" class="btn btn-outline-secondary" onclick="resetForm()">
+                                                    <i class="fas fa-undo me-2"></i>
+                                                    Reset
+                                                </button>
+                                                <a href="/items/my-items" class="btn btn-outline-danger">
+                                                    <i class="fas fa-times me-2"></i>
+                                                    Cancel
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tips and Guidelines -->
+                    <div class="col-lg-4">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-success text-white">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-lightbulb me-2"></i>
+                                    Tips for Success
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-unstyled mb-0">
+                                    <li class="mb-2">
+                                        <i class="fas fa-check text-success me-2"></i>
+                                        Use high-quality, clear photos
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-check text-success me-2"></i>
+                                        Write detailed descriptions
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-check text-success me-2"></i>
+                                        Be honest about item condition
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-check text-success me-2"></i>
+                                        Set competitive prices
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-check text-success me-2"></i>
+                                        Respond quickly to trade requests
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <%- include('../partials/footer') %>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Socket.IO -->
+    <script src="/socket.io/socket.io.js"></script>
+    <!-- Custom JS -->
+    <script src="/public/js/main.js"></script>
+
+    <script>
+    // Update trading fee based on payment type
+    document.getElementById('paymentType').addEventListener('change', function() {
+        const paymentType = this.value;
+        const tradingFeeInput = document.getElementById('tradingFee');
+
+        if (paymentType === 'PAYPAL') {
+            tradingFeeInput.value = 110;
+        } else {
+            tradingFeeInput.value = 100;
+        }
+    });
+
+    // Image preview functionality
+    document.getElementById('images').addEventListener('change', function(e) {
+        const files = e.target.files;
+        const previewContainer = document.getElementById('imagePreviewContainer');
+        const preview = document.getElementById('imagePreview');
+
+        if (files.length > 0) {
+            preview.innerHTML = '';
+            previewContainer.style.display = 'block';
+
+            for (let i = 0; i < Math.min(files.length, 5); i++) {
+                const file = files[i];
+                const reader = new FileReader();
+
+                reader.onload = function(e) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.className = 'img-thumbnail';
+                    img.style.width = '100px';
+                    img.style.height = '100px';
+                    img.style.objectFit = 'cover';
+                    preview.appendChild(img);
+                };
+
+                reader.readAsDataURL(file);
+            }
+        } else {
+            previewContainer.style.display = 'none';
+        }
+    });
+
+    // Reset form function
+    function resetForm() {
+        document.getElementById('editItemForm').reset();
+        document.getElementById('imagePreviewContainer').style.display = 'none';
+        // Reset trading fee based on current payment type
+        const paymentType = document.getElementById('paymentType').value;
+        document.getElementById('tradingFee').value = paymentType === 'PAYPAL' ? 110 : 100;
+    }
+    </script>
+</body>
+</html>

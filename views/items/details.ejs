@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= item.title %> - Trading System</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/public/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <%- include('../partials/navbar') %>
+
+    <!-- Flash Messages -->
+    <%- include('../partials/messages') %>
+
+    <!-- Main Content -->
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h6 class="mb-0">
+                            <i class="fas fa-user me-2"></i>
+                            User Menu
+                        </h6>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        <a href="/dashboard" class="list-group-item list-group-item-action">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                        <a href="/items" class="list-group-item list-group-item-action active">
+                            <i class="fas fa-globe me-2"></i>Browse Items
+                        </a>
+                        <a href="/items/my-items" class="list-group-item list-group-item-action">
+                            <i class="fas fa-box me-2"></i>My Items
+                        </a>
+                        <a href="/items/create" class="list-group-item list-group-item-action">
+                            <i class="fas fa-plus me-2"></i>Create Item
+                        </a>
+                        <a href="/trades" class="list-group-item list-group-item-action">
+                            <i class="fas fa-handshake me-2"></i>My Trades
+                        </a>
+                        <a href="/profile" class="list-group-item list-group-item-action">
+                            <i class="fas fa-user-edit me-2"></i>Profile
+                        </a>
+                        <a href="/chat" class="list-group-item list-group-item-action">
+                            <i class="fas fa-comments me-2"></i>Chat
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10">
+                <!-- Back Button -->
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <a href="/items" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>
+                            Back to Items
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Item Details -->
+                <div class="row">
+                    <!-- Item Images -->
+                    <div class="col-lg-6">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body">
+                                <%
+                                    let images = [];
+                                    try {
+                                        if (item.images) {
+                                            images = typeof item.images === 'string' ? JSON.parse(item.images) : item.images;
+                                        }
+                                    } catch (e) {
+                                        images = [];
+                                    }
+                                %>
+                                <% if (images && images.length > 0) { %>
+                                    <div id="itemCarousel" class="carousel slide" data-bs-ride="carousel">
+                                        <div class="carousel-inner">
+                                            <% images.forEach((image, index) => { %>
+                                                <div class="carousel-item <%= index === 0 ? 'active' : '' %>">
+                                                    <img src="<%= image %>" class="d-block w-100" alt="<%= item.title %>" style="height: 400px; object-fit: cover;">
+                                                </div>
+                                            <% }) %>
+                                        </div>
+                                        <% if (images.length > 1) { %>
+                                            <button class="carousel-control-prev" type="button" data-bs-target="#itemCarousel" data-bs-slide="prev">
+                                                <span class="carousel-control-prev-icon"></span>
+                                            </button>
+                                            <button class="carousel-control-next" type="button" data-bs-target="#itemCarousel" data-bs-slide="next">
+                                                <span class="carousel-control-next-icon"></span>
+                                            </button>
+                                        <% } %>
+                                    </div>
+                                <% } else { %>
+                                    <div class="text-center py-5 bg-light rounded">
+                                        <i class="fas fa-image fa-3x text-muted mb-3"></i>
+                                        <p class="text-muted">No images available</p>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Item Information -->
+                    <div class="col-lg-6">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body">
+                                <h2 class="h3 mb-3"><%= item.title %></h2>
+
+                                <!-- Price and Condition -->
+                                <div class="row mb-3">
+                                    <div class="col-6">
+                                        <h4 class="text-primary mb-0">₱<%= item.price.toLocaleString() %></h4>
+                                        <small class="text-muted">Item Value</small>
+                                    </div>
+                                    <div class="col-6">
+                                        <span class="badge bg-secondary fs-6"><%= item.condition.replace('_', ' ') %></span>
+                                    </div>
+                                </div>
+
+                                <!-- Description -->
+                                <div class="mb-4">
+                                    <h5>Description</h5>
+                                    <p class="text-muted"><%= item.description %></p>
+                                </div>
+
+                                <!-- Seller Information -->
+                                <div class="mb-4">
+                                    <h5>Seller Information</h5>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar me-3">
+                                            <% if (item.user.avatar) { %>
+                                                <img src="<%= item.user.avatar %>" alt="<%= item.user.username %>" class="rounded-circle" width="50" height="50">
+                                            <% } else { %>
+                                                <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                                    <i class="fas fa-user text-white"></i>
+                                                </div>
+                                            <% } %>
+                                        </div>
+                                        <div>
+                                            <strong><%= item.user.username %></strong><br>
+                                            <small class="text-muted">
+                                                <%= item.user.firstName %> <%= item.user.lastName %>
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="d-grid gap-2">
+                                    <% if (user && user.id !== item.userId) { %>
+                                        <button class="btn btn-primary btn-lg" onclick="createTradeRequest()">
+                                            <i class="fas fa-handshake me-2"></i>
+                                            Request Trade
+                                        </button>
+                                        <button class="btn btn-outline-secondary" onclick="contactSeller()">
+                                            <i class="fas fa-envelope me-2"></i>
+                                            Contact Seller
+                                        </button>
+                                    <% } else if (user && user.id === item.userId) { %>
+                                        <a href="/items/<%= item.id %>/edit" class="btn btn-warning">
+                                            <i class="fas fa-edit me-2"></i>
+                                            Edit Item
+                                        </a>
+                                    <% } else { %>
+                                        <a href="/login" class="btn btn-primary btn-lg">
+                                            <i class="fas fa-sign-in-alt me-2"></i>
+                                            Login to Trade
+                                        </a>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Item Stats -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body">
+                                <div class="row text-center">
+                                    <div class="col-md-3">
+                                        <div class="stat-item">
+                                            <h5 class="text-primary mb-1"><%= item._count ? item._count.trades : 0 %></h5>
+                                            <small class="text-muted">Trade Requests</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="stat-item">
+                                            <h5 class="text-success mb-1">
+                                                <%= new Date(item.createdAt).toLocaleDateString() %>
+                                            </h5>
+                                            <small class="text-muted">Listed Date</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="stat-item">
+                                            <h5 class="text-info mb-1">
+                                                <% if (item.isActive) { %>
+                                                    <span class="badge bg-success">Active</span>
+                                                <% } else { %>
+                                                    <span class="badge bg-danger">Inactive</span>
+                                                <% } %>
+                                            </h5>
+                                            <small class="text-muted">Status</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="stat-item">
+                                            <h5 class="text-warning mb-1">
+                                                <i class="fas fa-eye"></i>
+                                            </h5>
+                                            <small class="text-muted">Views</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <%- include('../partials/footer') %>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Socket.IO -->
+    <script src="/socket.io/socket.io.js"></script>
+    <!-- Custom JS -->
+    <script src="/public/js/main.js"></script>
+
+    <script>
+    function createTradeRequest() {
+        // Show trade request modal or redirect to trade creation page
+        window.location.href = '/trades/create?itemId=<%= item.id %>';
+    }
+
+    function contactSeller() {
+        // Redirect to chat with seller, including item context
+        window.location.href = '/chat/new?userId=<%= item.userId %>&itemId=<%= item.id %>';
+    }
+    </script>
+</body>
+</html>

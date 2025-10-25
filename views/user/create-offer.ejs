@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Item Offer - Trading System</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/public/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <%- include('../partials/navbar') %>
+
+    <!-- Flash Messages -->
+    <%- include('../partials/messages') %>
+
+    <!-- Main Content -->
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h6 class="mb-0">
+                            <i class="fas fa-user me-2"></i>
+                            User Menu
+                        </h6>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        <a href="/user" class="list-group-item list-group-item-action">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                        <a href="/user/global-offers" class="list-group-item list-group-item-action">
+                            <i class="fas fa-globe me-2"></i>Global Trading Offers
+                        </a>
+                        <a href="/user/my-offers" class="list-group-item list-group-item-action">
+                            <i class="fas fa-box me-2"></i>My Inventory Offers
+                        </a>
+                        <a href="/user/create-offer" class="list-group-item list-group-item-action active">
+                            <i class="fas fa-plus me-2"></i>Create Item Offer
+                        </a>
+                        <a href="/user/profile" class="list-group-item list-group-item-action">
+                            <i class="fas fa-user-edit me-2"></i>Profile Info
+                        </a>
+                        <a href="/user/chat" class="list-group-item list-group-item-action">
+                            <i class="fas fa-comments me-2"></i>Chat Sessions
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h1 class="h2 mb-3">
+                            <i class="fas fa-plus me-2"></i>
+                            Create New Item Offer
+                        </h1>
+                        <p class="text-muted">List your item for trading in the marketplace</p>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    Basic Information
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="createItemForm" enctype="multipart/form-data">
+                                    <!-- Item Title -->
+                                    <div class="mb-4">
+                                        <label for="title" class="form-label">Item Title *</label>
+                                        <input type="text" class="form-control" id="title" name="title" required maxlength="100" placeholder="Enter a descriptive title for your item">
+                                        <div class="form-text">Make your title clear and specific to attract buyers</div>
+                                    </div>
+
+                                    <!-- Item Description -->
+                                    <div class="mb-4">
+                                        <label for="description" class="form-label">Description *</label>
+                                        <textarea class="form-control" id="description" name="description" rows="4" required maxlength="1000" placeholder="Describe your item in detail..."></textarea>
+                                        <div class="form-text">
+                                            <span id="descriptionCount">0</span>/1000 characters. Include details about condition, usage, and any defects.
+                                        </div>
+                                    </div>
+
+                                    <!-- Item Images -->
+                                    <div class="mb-4">
+                                        <label for="images" class="form-label">Item Images *</label>
+                                        <div class="file-upload-area" id="uploadArea">
+                                            <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                                            <h5>Drag & Drop Images Here</h5>
+                                            <p class="text-muted">or click to browse files</p>
+                                            <input type="file" id="images" name="images" multiple accept="image/jpeg,image/png,image/jpg" class="d-none" required>
+                                            <small class="text-muted">
+                                                Accepted formats: JPEG, PNG, JPG | Max size: 5MB per image | Max 5 images
+                                            </small>
+                                        </div>
+
+                                        <!-- Image Preview -->
+                                        <div id="imagePreview" class="row mt-3"></div>
+                                    </div>
+
+                                    <!-- Condition and Price Row -->
+                                    <div class="row mb-4">
+                                        <div class="col-md-6">
+                                            <label for="condition" class="form-label">Item Condition *</label>
+                                            <select class="form-select" id="condition" name="condition" required>
+                                                <option value="">Select condition</option>
+                                                <option value="NEW">New - Brand new, never used</option>
+                                                <option value="LIKE_NEW">Like New - Minimal use, excellent condition</option>
+                                                <option value="GOOD">Good - Some wear, works perfectly</option>
+                                                <option value="FAIR">Fair - Noticeable wear, functions well</option>
+                                                <option value="POOR">Poor - Heavy wear, may need repairs</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="price" class="form-label">Price (₱) *</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text">₱</span>
+                                                <input type="number" class="form-control" id="price" name="price" required min="1" step="0.01" placeholder="0.00">
+                                            </div>
+                                            <div class="form-text">Enter your asking price in Philippine Peso</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Payment Type -->
+                                    <div class="mb-4">
+                                        <label class="form-label">Payment & Trading Fee *</label>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="radio" name="paymentType" id="personal" value="PERSONAL" checked>
+                                                    <label class="form-check-label" for="personal">
+                                                        <div class="d-flex justify-content-between">
+                                                            <div>
+                                                                <i class="fas fa-user me-2"></i>Personal Transaction
+                                                            </div>
+                                                            <strong class="text-success">₱100 fee</strong>
+                                                        </div>
+                                                        <small class="text-muted">Meet in person for item exchange</small>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="radio" name="paymentType" id="paypal" value="PAYPAL">
+                                                    <label class="form-check-label" for="paypal">
+                                                        <div class="d-flex justify-content-between">
+                                                            <div>
+                                                                <i class="fab fa-paypal me-2"></i>PayPal Online
+                                                            </div>
+                                                            <strong class="text-warning">₱110 fee</strong>
+                                                        </div>
+                                                        <small class="text-muted">Online payment via PayPal</small>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Submit Button -->
+                                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                        <a href="/user/my-offers" class="btn btn-outline-secondary me-md-2">
+                                            <i class="fas fa-times me-2"></i>Cancel
+                                        </a>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-plus me-2"></i>Create Item Offer
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sidebar Info -->
+                    <div class="col-lg-4">
+                        <div class="card border-0 shadow-sm mb-4">
+                            <div class="card-header bg-success text-white">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-lightbulb me-2"></i>
+                                    Tips for Success
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-unstyled mb-0">
+                                    <li class="mb-2">
+                                        <i class="fas fa-check-circle text-success me-2"></i>
+                                        Use clear, well-lit photos
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-check-circle text-success me-2"></i>
+                                        Write detailed descriptions
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-check-circle text-success me-2"></i>
+                                        Set competitive prices
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-check-circle text-success me-2"></i>
+                                        Be honest about condition
+                                    </li>
+                                    <li class="mb-0">
+                                        <i class="fas fa-check-circle text-success me-2"></i>
+                                        Respond quickly to inquiries
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-info text-white">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-calculator me-2"></i>
+                                    Fee Calculator
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label">Item Price:</label>
+                                    <div class="h5 text-primary" id="displayPrice">₱0.00</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Trading Fee:</label>
+                                    <div class="h5 text-warning" id="displayFee">₱100.00</div>
+                                </div>
+                                <hr>
+                                <div>
+                                    <label class="form-label">You'll Receive:</label>
+                                    <div class="h4 text-success" id="displayTotal">₱0.00</div>
+                                    <small class="text-muted">After successful trade completion</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <%- include('../partials/footer') %>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Socket.IO -->
+    <script src="/socket.io/socket.io.js"></script>
+    <!-- Custom JS -->
+    <script src="/public/js/main.js"></script>
+
+    <script>
+    let selectedFiles = [];
+
+    // Description character counter
+    document.getElementById('description').addEventListener('input', function() {
+        const count = this.value.length;
+        document.getElementById('descriptionCount').textContent = count;
+
+        if (count > 900) {
+            document.getElementById('descriptionCount').className = 'text-warning';
+        } else if (count > 950) {
+            document.getElementById('descriptionCount').className = 'text-danger';
+        } else {
+            document.getElementById('descriptionCount').className = '';
+        }
+    });
+
+    // File upload handling
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('images');
+
+    uploadArea.addEventListener('click', () => fileInput.click());
+
+    uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+    });
+
+    uploadArea.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+    });
+
+    uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        handleFiles(e.dataTransfer.files);
+    });
+
+    fileInput.addEventListener('change', (e) => {
+        handleFiles(e.target.files);
+    });
+
+    function handleFiles(files) {
+        selectedFiles = Array.from(files).slice(0, 5); // Limit to 5 files
+        displayImagePreviews();
+    }
+
+    function displayImagePreviews() {
+        const previewContainer = document.getElementById('imagePreview');
+        previewContainer.innerHTML = '';
+
+        selectedFiles.forEach((file, index) => {
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const col = document.createElement('div');
+                    col.className = 'col-md-4 col-lg-3 mb-3';
+                    col.innerHTML = `
+                        <div class="position-relative">
+                            <img src="${e.target.result}" class="img-fluid rounded shadow-sm" style="height: 150px; width: 100%; object-fit: cover;">
+                            <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1" onclick="removeImage(${index})">
+                                <i class="fas fa-times"></i>
+                            </button>
+                            <div class="text-center mt-2">
+                                <small class="text-muted">${file.name}</small>
+                            </div>
+                        </div>
+                    `;
+                    previewContainer.appendChild(col);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+    function removeImage(index) {
+        selectedFiles.splice(index, 1);
+        displayImagePreviews();
+
+        // Update file input
+        const dt = new DataTransfer();
+        selectedFiles.forEach(file => dt.items.add(file));
+        fileInput.files = dt.files;
+    }
+
+    // Fee calculator
+    function updateCalculator() {
+        const price = parseFloat(document.getElementById('price').value) || 0;
+        const paymentType = document.querySelector('input[name="paymentType"]:checked').value;
+        const fee = paymentType === 'PAYPAL' ? 110 : 100;
+        const total = Math.max(0, price - fee);
+
+        document.getElementById('displayPrice').textContent = `₱${price.toLocaleString('en-PH', {minimumFractionDigits: 2})}`;
+        document.getElementById('displayFee').textContent = `₱${fee.toLocaleString('en-PH', {minimumFractionDigits: 2})}`;
+        document.getElementById('displayTotal').textContent = `₱${total.toLocaleString('en-PH', {minimumFractionDigits: 2})}`;
+    }
+
+    document.getElementById('price').addEventListener('input', updateCalculator);
+    document.querySelectorAll('input[name="paymentType"]').forEach(radio => {
+        radio.addEventListener('change', updateCalculator);
+    });
+
+    // Initialize calculator
+    updateCalculator();
+
+    // Form submission
+    document.getElementById('createItemForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        if (selectedFiles.length === 0) {
+            alert('Please select at least one image for your item.');
+            return;
+        }
+
+        const formData = new FormData();
+
+        // Add form fields
+        formData.append('title', document.getElementById('title').value);
+        formData.append('description', document.getElementById('description').value);
+        formData.append('condition', document.getElementById('condition').value);
+        formData.append('price', document.getElementById('price').value);
+        formData.append('paymentType', document.querySelector('input[name="paymentType"]:checked').value);
+
+        // Add images
+        selectedFiles.forEach(file => {
+            formData.append('images', file);
+        });
+
+        // Show loading state
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Creating Item...';
+        submitBtn.disabled = true;
+
+        fetch('/api/items', {
+            method: 'POST',
+            headers: {
+                'Authorization': 'Bearer ' + localStorage.getItem('token')
+            },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.item) {
+                alert('Item created successfully!');
+                window.location.href = '/user/my-offers';
+            } else {
+                throw new Error(result.error || 'Failed to create item');
+            }
+        })
+        .catch(error => {
+            console.error('Create item error:', error);
+            alert('Failed to create item: ' + error.message);
+
+            // Reset button
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        });
+    });
+
+    // Form validation
+    document.getElementById('title').addEventListener('input', function() {
+        if (this.value.length > 100) {
+            this.classList.add('is-invalid');
+        } else {
+            this.classList.remove('is-invalid');
+        }
+    });
+
+    document.getElementById('price').addEventListener('input', function() {
+        const price = parseFloat(this.value);
+        if (price < 1) {
+            this.classList.add('is-invalid');
+        } else {
+            this.classList.remove('is-invalid');
+        }
+    });
+    </script>
+</body>
+</html>

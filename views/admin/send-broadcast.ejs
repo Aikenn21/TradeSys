@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Send Broadcast - Admin Panel</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/public/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <%- include('../partials/navbar') %>
+
+    <!-- Flash Messages -->
+    <%- include('../partials/messages') %>
+
+    <!-- Main Content -->
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-warning text-dark">
+                        <h6 class="mb-0">
+                            <i class="fas fa-shield-alt me-2"></i>
+                            Admin Panel
+                        </h6>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        <a href="/admin" class="list-group-item list-group-item-action">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                        <a href="/admin/manage-accounts" class="list-group-item list-group-item-action">
+                            <i class="fas fa-users me-2"></i>Manage Accounts
+                        </a>
+                        <a href="/admin/manage-items" class="list-group-item list-group-item-action">
+                            <i class="fas fa-box me-2"></i>Manage Items
+                        </a>
+                        <a href="/admin/manage-trades" class="list-group-item list-group-item-action">
+                            <i class="fas fa-handshake me-2"></i>Manage Trades
+                        </a>
+                        <a href="/admin/generate-report" class="list-group-item list-group-item-action">
+                            <i class="fas fa-chart-bar me-2"></i>Generate Report
+                        </a>
+                        <a href="/admin/send-broadcast" class="list-group-item list-group-item-action active">
+                            <i class="fas fa-bullhorn me-2"></i>Send Broadcast
+                        </a>
+                        <a href="/admin/system-settings" class="list-group-item list-group-item-action">
+                            <i class="fas fa-cogs me-2"></i>System Settings
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10">
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <h1 class="h2 mb-3">
+                            <i class="fas fa-bullhorn me-2"></i>
+                            Send Broadcast Message
+                        </h1>
+                        <p class="text-muted">Send announcements and notifications to all system users</p>
+                    </div>
+                </div>
+
+                <!-- Broadcast Form -->
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-envelope me-2"></i>
+                                    Compose Broadcast Message
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="broadcastForm">
+                                    <!-- Message Type -->
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="messageType" class="form-label">Message Type *</label>
+                                            <select class="form-select" id="messageType" name="messageType" required>
+                                                <option value="">Select message type</option>
+                                                <option value="announcement">General Announcement</option>
+                                                <option value="maintenance">System Maintenance</option>
+                                                <option value="update">Feature Update</option>
+                                                <option value="security">Security Notice</option>
+                                                <option value="promotion">Promotion/Event</option>
+                                                <option value="warning">Warning/Alert</option>
+                                                <option value="reminder">Reminder</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="priority" class="form-label">Priority Level *</label>
+                                            <select class="form-select" id="priority" name="priority" required>
+                                                <option value="low">Low - Regular notification</option>
+                                                <option value="medium" selected>Medium - Important</option>
+                                                <option value="high">High - Urgent</option>
+                                                <option value="critical">Critical - Emergency</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <!-- Target Audience -->
+                                    <div class="row mb-3">
+                                        <div class="col-12">
+                                            <label class="form-label">Target Audience *</label>
+                                            <div class="row">
+                                                <div class="col-md-4">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="audience" id="allUsers" value="all" checked>
+                                                        <label class="form-check-label" for="allUsers">
+                                                            <i class="fas fa-users me-2"></i>All Users
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="audience" id="activeUsers" value="active">
+                                                        <label class="form-check-label" for="activeUsers">
+                                                            <i class="fas fa-user-check me-2"></i>Active Users Only
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="audience" id="adminUsers" value="admin">
+                                                        <label class="form-check-label" for="adminUsers">
+                                                            <i class="fas fa-shield-alt me-2"></i>Admin Users Only
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Message Content -->
+                                    <div class="row mb-3">
+                                        <div class="col-12">
+                                            <label for="subject" class="form-label">Subject/Title *</label>
+                                            <input type="text" class="form-control" id="subject" name="subject" maxlength="100" required>
+                                            <div class="form-text">Maximum 100 characters</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <div class="col-12">
+                                            <label for="message" class="form-label">Message Content *</label>
+                                            <textarea class="form-control" id="message" name="message" rows="6" maxlength="1000" required></textarea>
+                                            <div class="form-text">
+                                                <span id="charCount">0</span>/1000 characters
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Delivery Options -->
+                                    <div class="row mb-3">
+                                        <div class="col-12">
+                                            <label class="form-label">Delivery Methods</label>
+                                            <div class="row">
+                                                <div class="col-md-3">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" id="inApp" name="deliveryMethods" value="inApp" checked>
+                                                        <label class="form-check-label" for="inApp">
+                                                            <i class="fas fa-bell me-2"></i>In-App Notification
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" id="email" name="deliveryMethods" value="email">
+                                                        <label class="form-check-label" for="email">
+                                                            <i class="fas fa-envelope me-2"></i>Email
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" id="sms" name="deliveryMethods" value="sms">
+                                                        <label class="form-check-label" for="sms">
+                                                            <i class="fas fa-sms me-2"></i>SMS
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" id="push" name="deliveryMethods" value="push">
+                                                        <label class="form-check-label" for="push">
+                                                            <i class="fas fa-mobile-alt me-2"></i>Push Notification
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Scheduling -->
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label">Delivery Schedule</label>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="schedule" id="sendNow" value="now" checked>
+                                                <label class="form-check-label" for="sendNow">
+                                                    Send immediately
+                                                </label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="schedule" id="sendLater" value="later">
+                                                <label class="form-check-label" for="sendLater">
+                                                    Schedule for later
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6" id="scheduleDateTime" style="display: none;">
+                                            <label for="scheduledTime" class="form-label">Schedule Date & Time</label>
+                                            <input type="datetime-local" class="form-control" id="scheduledTime" name="scheduledTime">
+                                        </div>
+                                    </div>
+
+                                    <!-- Preview and Send -->
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <div class="d-flex gap-2">
+                                                <button type="button" class="btn btn-outline-info" onclick="previewMessage()">
+                                                    <i class="fas fa-eye me-2"></i>Preview
+                                                </button>
+                                                <button type="button" class="btn btn-outline-warning" onclick="saveDraft()">
+                                                    <i class="fas fa-save me-2"></i>Save as Draft
+                                                </button>
+                                                <button type="submit" class="btn btn-primary">
+                                                    <i class="fas fa-paper-plane me-2"></i>Send Broadcast
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Broadcast History & Templates -->
+                    <div class="col-lg-4">
+                        <!-- Quick Templates -->
+                        <div class="card border-0 shadow-sm mb-4">
+                            <div class="card-header bg-success text-white">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-magic me-2"></i>
+                                    Quick Templates
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-outline-success btn-sm" onclick="loadTemplate('maintenance')">
+                                        <i class="fas fa-tools me-2"></i>Maintenance Notice
+                                    </button>
+                                    <button class="btn btn-outline-success btn-sm" onclick="loadTemplate('welcome')">
+                                        <i class="fas fa-hand-wave me-2"></i>Welcome Message
+                                    </button>
+                                    <button class="btn btn-outline-success btn-sm" onclick="loadTemplate('security')">
+                                        <i class="fas fa-shield-alt me-2"></i>Security Alert
+                                    </button>
+                                    <button class="btn btn-outline-success btn-sm" onclick="loadTemplate('update')">
+                                        <i class="fas fa-rocket me-2"></i>Feature Update
+                                    </button>
+                                    <button class="btn btn-outline-success btn-sm" onclick="loadTemplate('reminder')">
+                                        <i class="fas fa-clock me-2"></i>General Reminder
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Broadcasts -->
+                        <div class="card border-0 shadow-sm mb-4">
+                            <div class="card-header bg-info text-white">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-history me-2"></i>
+                                    Recent Broadcasts
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="list-group list-group-flush">
+                                    <div class="list-group-item p-0 border-0 mb-2">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <h6 class="mb-1">System Maintenance</h6>
+                                                <small class="text-muted">Sent to all users</small>
+                                                <br>
+                                                <small class="text-muted">2024-01-15 10:30 AM</small>
+                                            </div>
+                                            <span class="badge bg-success">Delivered</span>
+                                        </div>
+                                    </div>
+                                    <div class="list-group-item p-0 border-0 mb-2">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <h6 class="mb-1">New Feature Release</h6>
+                                                <small class="text-muted">Sent to active users</small>
+                                                <br>
+                                                <small class="text-muted">2024-01-14 2:15 PM</small>
+                                            </div>
+                                            <span class="badge bg-success">Delivered</span>
+                                        </div>
+                                    </div>
+                                    <div class="list-group-item p-0 border-0 mb-2">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <h6 class="mb-1">Security Update</h6>
+                                                <small class="text-muted">Sent to all users</small>
+                                                <br>
+                                                <small class="text-muted">2024-01-13 9:45 AM</small>
+                                            </div>
+                                            <span class="badge bg-warning">Scheduled</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Broadcast Statistics -->
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-warning text-dark">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-chart-pie me-2"></i>
+                                    Broadcast Statistics
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row text-center">
+                                    <div class="col-6 mb-3">
+                                        <h4 class="text-primary">24</h4>
+                                        <small class="text-muted">Total Sent</small>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <h4 class="text-success">98.5%</h4>
+                                        <small class="text-muted">Delivery Rate</small>
+                                    </div>
+                                    <div class="col-6">
+                                        <h4 class="text-info">87%</h4>
+                                        <small class="text-muted">Open Rate</small>
+                                    </div>
+                                    <div class="col-6">
+                                        <h4 class="text-warning">3</h4>
+                                        <small class="text-muted">Scheduled</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Preview Modal -->
+    <div class="modal fade" id="previewModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-eye me-2"></i>Message Preview
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="previewContent">
+                    <!-- Preview content will be loaded here -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" onclick="sendFromPreview()">Send Now</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <%- include('../partials/footer') %>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Socket.IO -->
+    <script src="/socket.io/socket.io.js"></script>
+    <!-- Custom JS -->
+    <script src="/public/js/main.js"></script>
+
+    <script>
+    // Character counter
+    document.getElementById('message').addEventListener('input', function() {
+        const charCount = this.value.length;
+        document.getElementById('charCount').textContent = charCount;
+
+        if (charCount > 800) {
+            this.classList.add('border-warning');
+        } else {
+            this.classList.remove('border-warning');
+        }
+    });
+
+    // Schedule toggle
+    document.getElementById('sendLater').addEventListener('change', function() {
+        document.getElementById('scheduleDateTime').style.display = this.checked ? 'block' : 'none';
+    });
+
+    document.getElementById('sendNow').addEventListener('change', function() {
+        document.getElementById('scheduleDateTime').style.display = this.checked ? 'none' : 'block';
+    });
+
+    // Load message templates
+    function loadTemplate(templateType) {
+        const templates = {
+            maintenance: {
+                subject: 'Scheduled System Maintenance',
+                message: 'Dear users,\n\nWe will be performing scheduled maintenance on [DATE] from [TIME] to [TIME]. During this time, the system may be temporarily unavailable.\n\nWe apologize for any inconvenience and appreciate your patience.\n\nBest regards,\nSystem Administration Team',
+                messageType: 'maintenance',
+                priority: 'high'
+            },
+            welcome: {
+                subject: 'Welcome to Our Trading Platform!',
+                message: 'Welcome to our trading community!\n\nWe\'re excited to have you join our platform. Here are some tips to get started:\n\n• Complete your profile\n• Browse available items\n• Start your first trade\n\nIf you have any questions, don\'t hesitate to contact our support team.\n\nHappy trading!',
+                messageType: 'announcement',
+                priority: 'low'
+            },
+            security: {
+                subject: 'Important Security Update',
+                message: 'For your account security, we recommend:\n\n• Updating your password\n• Enabling two-factor authentication\n• Being cautious of suspicious emails\n\nYour account security is our priority. If you notice any suspicious activity, please contact us immediately.\n\nStay safe!',
+                messageType: 'security',
+                priority: 'high'
+            },
+            update: {
+                subject: 'New Features Available!',
+                message: 'We\'ve just released exciting new features:\n\n• Enhanced search functionality\n• Improved chat interface\n• Better mobile experience\n• New payment options\n\nUpdate your app or refresh your browser to enjoy these improvements!\n\nThanks for using our platform!',
+                messageType: 'update',
+                priority: 'medium'
+            },
+            reminder: {
+                subject: 'Friendly Reminder',
+                message: 'This is a friendly reminder about [TOPIC].\n\nPlease take a moment to [ACTION REQUIRED].\n\nIf you have already completed this action, please disregard this message.\n\nThank you for your attention!',
+                messageType: 'reminder',
+                priority: 'low'
+            }
+        };
+
+        const template = templates[templateType];
+        if (template) {
+            document.getElementById('subject').value = template.subject;
+            document.getElementById('message').value = template.message;
+            document.getElementById('messageType').value = template.messageType;
+            document.getElementById('priority').value = template.priority;
+
+            // Update character count
+            document.getElementById('charCount').textContent = template.message.length;
+        }
+    }
+
+    // Preview message
+    function previewMessage() {
+        const formData = new FormData(document.getElementById('broadcastForm'));
+        const data = Object.fromEntries(formData);
+
+        const deliveryMethods = [];
+        document.querySelectorAll('input[name="deliveryMethods"]:checked').forEach(method => {
+            deliveryMethods.push(method.value);
+        });
+
+        const priorityColors = {
+            low: 'success',
+            medium: 'warning',
+            high: 'danger',
+            critical: 'dark'
+        };
+
+        const previewHTML = `
+            <div class="card">
+                <div class="card-header bg-${priorityColors[data.priority]} text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-${data.messageType === 'maintenance' ? 'tools' : data.messageType === 'security' ? 'shield-alt' : 'info-circle'} me-2"></i>
+                        ${data.subject}
+                    </h6>
+                    <small>Priority: ${data.priority.toUpperCase()}</small>
+                </div>
+                <div class="card-body">
+                    <p style="white-space: pre-line;">${data.message}</p>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Target:</strong> ${data.audience}<br>
+                            <strong>Type:</strong> ${data.messageType}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Delivery:</strong> ${deliveryMethods.join(', ')}<br>
+                            <strong>Schedule:</strong> ${data.schedule === 'now' ? 'Immediate' : 'Scheduled'}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        document.getElementById('previewContent').innerHTML = previewHTML;
+        new bootstrap.Modal(document.getElementById('previewModal')).show();
+    }
+
+    // Form submission
+    document.getElementById('broadcastForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const formData = new FormData(this);
+        const data = Object.fromEntries(formData);
+
+        // Collect delivery methods
+        const deliveryMethods = [];
+        this.querySelectorAll('input[name="deliveryMethods"]:checked').forEach(method => {
+            deliveryMethods.push(method.value);
+        });
+        data.deliveryMethods = deliveryMethods;
+
+        if (deliveryMethods.length === 0) {
+            alert('Please select at least one delivery method.');
+            return;
+        }
+
+        // Show confirmation
+        const confirmMessage = `Send broadcast message to ${data.audience} users via ${deliveryMethods.join(', ')}?`;
+        if (!confirm(confirmMessage)) {
+            return;
+        }
+
+        // Show loading state
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Sending...';
+        submitBtn.disabled = true;
+
+        fetch('/api/admin/broadcast', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + localStorage.getItem('token')
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.message) {
+                alert('Broadcast sent successfully!');
+                this.reset();
+                document.getElementById('charCount').textContent = '0';
+            } else {
+                throw new Error(result.error || 'Failed to send broadcast');
+            }
+        })
+        .catch(error => {
+            console.error('Send broadcast error:', error);
+            alert('Failed to send broadcast: ' + error.message);
+        })
+        .finally(() => {
+            // Reset button
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        });
+    });
+
+    // Save draft
+    function saveDraft() {
+        alert('Save draft functionality would be implemented here');
+    }
+
+    // Send from preview
+    function sendFromPreview() {
+        bootstrap.Modal.getInstance(document.getElementById('previewModal')).hide();
+        document.getElementById('broadcastForm').dispatchEvent(new Event('submit'));
+    }
+    </script>
+</body>
+</html>

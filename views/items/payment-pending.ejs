@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waiting for Payment - Trading System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/public/css/style.css">
+</head>
+<body data-auth-token="<%= authToken %>">
+    <%- include('../partials/navbar') %>
+    <%- include('../partials/messages') %>
+
+    <div class="container mt-5 fade-in-up">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card text-center shadow-custom">
+                    <div class="card-header bg-primary text-white">
+                        <h4>Payment Confirmation</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div id="payment-processing">
+                            <h5 class="card-title">Redirecting to PayPal...</h5>
+                            <p class="card-text text-muted">Please complete your payment in the new tab that just opened. This page will update automatically once the payment is confirmed.</p>
+                            <div class="spinner-border text-primary my-3" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p>
+                                <a href="#" id="retry-payment-link" class="btn btn-secondary btn-sm d-none">
+                                    <i class="fas fa-redo me-2"></i>Click here to try again
+                                </a>
+                            </p>
+                        </div>
+                        <div id="payment-success" class="d-none">
+                            <i class="fas fa-check-circle fa-4x text-success mb-3"></i>
+                            <h5 class="card-title">Payment Successful!</h5>
+                            <p class="card-text text-muted">Your item has been listed. You will be redirected shortly.</p>
+                        </div>
+                        <div id="payment-error" class="d-none">
+                            <i class="fas fa-times-circle fa-4x text-danger mb-3"></i>
+                            <h5 class="card-title">Payment Failed</h5>
+                            <p class="card-text text-muted" id="error-message-text">An unexpected error occurred.</p>
+                            <a href="/items/create" class="btn btn-primary mt-3">Return to Create Item</a>
+                        </div>
+                    </div>
+                    <div class="card-footer text-muted">
+                        <small>If the new tab didn't open, please ensure your browser isn't blocking pop-ups.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <%- include('../partials/footer') %>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/public/js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const authToken = document.body.getAttribute('data-auth-token');
+            if (authToken) {
+                initializePayPalPayment(authToken);
+            } else {
+                const errorDiv = document.getElementById('payment-error');
+                const processingDiv = document.getElementById('payment-processing');
+                const errorText = document.getElementById('error-message-text');
+                
+                processingDiv.classList.add('d-none');
+                errorText.textContent = 'Authentication token not found. Please log in and try again.';
+                errorDiv.classList.remove('d-none');
+            }
+        });
+    </script>
+</body>
+</html>

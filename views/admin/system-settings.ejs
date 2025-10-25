@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Settings - Admin Panel</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/public/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <%- include('../partials/navbar') %>
+
+    <!-- Flash Messages -->
+    <%- include('../partials/messages') %>
+
+    <!-- Main Content -->
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-warning text-dark">
+                        <h6 class="mb-0">
+                            <i class="fas fa-shield-alt me-2"></i>
+                            Admin Panel
+                        </h6>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        <a href="/admin" class="list-group-item list-group-item-action">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                        <a href="/admin/manage-accounts" class="list-group-item list-group-item-action">
+                            <i class="fas fa-users me-2"></i>Manage Accounts
+                        </a>
+                        <a href="/admin/manage-items" class="list-group-item list-group-item-action">
+                            <i class="fas fa-box me-2"></i>Manage Items
+                        </a>
+                        <a href="/admin/manage-trades" class="list-group-item list-group-item-action">
+                            <i class="fas fa-handshake me-2"></i>Manage Trades
+                        </a>
+                        <a href="/admin/system-settings" class="list-group-item list-group-item-action active">
+                            <i class="fas fa-cogs me-2"></i>System Settings
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h1 class="h2 mb-3">
+                            <i class="fas fa-cogs me-2"></i>
+                            System Settings
+                        </h1>
+                        <p class="text-muted">Configure system-wide settings and preferences</p>
+                    </div>
+                </div>
+
+                <form id="settingsForm">
+                    <div class="row">
+                        <!-- General Settings -->
+                        <div class="col-lg-6 mb-4">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-primary text-white">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-cog me-2"></i>
+                                        General Settings
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label for="systemName" class="form-label">System Name</label>
+                                        <input type="text" class="form-control" id="systemName" name="systemName" value="<%= settings.systemName %>">
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="maintenanceMode" name="maintenanceMode" <%= settings.maintenanceMode ? 'checked' : '' %>>
+                                            <label class="form-check-label" for="maintenanceMode">
+                                                Maintenance Mode
+                                            </label>
+                                        </div>
+                                        <div class="form-text">When enabled, only admins can access the system</div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="registrationEnabled" name="registrationEnabled" <%= settings.registrationEnabled ? 'checked' : '' %>>
+                                            <label class="form-check-label" for="registrationEnabled">
+                                                User Registration Enabled
+                                            </label>
+                                        </div>
+                                        <div class="form-text">Allow new users to register accounts</div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="sessionTimeout" class="form-label">Session Timeout (hours)</label>
+                                        <input type="number" class="form-control" id="sessionTimeout" name="sessionTimeout" value="<%= settings.sessionTimeout %>" min="1" max="168">
+                                        <div class="form-text">How long users stay logged in</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Trading Settings -->
+                        <div class="col-lg-6 mb-4">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-success text-white">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-handshake me-2"></i>
+                                        Trading Settings
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label for="personalTradingFee" class="form-label">Personal Trading Fee (₱)</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">₱</span>
+                                            <input type="number" class="form-control" id="personalTradingFee" name="personalTradingFee" value="<%= settings.personalTradingFee %>" min="0" step="0.01">
+                                        </div>
+                                        <div class="form-text">Fee for personal meetup transactions</div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="paypalTradingFee" class="form-label">PayPal Trading Fee (₱)</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">₱</span>
+                                            <input type="number" class="form-control" id="paypalTradingFee" name="paypalTradingFee" value="<%= settings.paypalTradingFee %>" min="0" step="0.01">
+                                        </div>
+                                        <div class="form-text">Fee for PayPal transactions</div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="chatEnabled" name="chatEnabled" <%= settings.chatEnabled ? 'checked' : '' %>>
+                                            <label class="form-check-label" for="chatEnabled">
+                                                Real-time Chat Enabled
+                                            </label>
+                                        </div>
+                                        <div class="form-text">Enable chat between traders</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- File Upload Settings -->
+                        <div class="col-lg-6 mb-4">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-info text-white">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-upload me-2"></i>
+                                        File Upload Settings
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label for="maxImageSize" class="form-label">Maximum Image Size (MB)</label>
+                                        <input type="number" class="form-control" id="maxImageSize" name="maxImageSize" value="<%= settings.maxImageSize %>" min="1" max="50">
+                                        <div class="form-text">Maximum file size for image uploads</div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="maxImagesPerItem" class="form-label">Maximum Images per Item</label>
+                                        <input type="number" class="form-control" id="maxImagesPerItem" name="maxImagesPerItem" value="<%= settings.maxImagesPerItem %>" min="1" max="20">
+                                        <div class="form-text">How many images users can upload per item</div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Allowed Image Formats</label>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="allowJPEG" checked disabled>
+                                            <label class="form-check-label" for="allowJPEG">JPEG</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="allowPNG" checked disabled>
+                                            <label class="form-check-label" for="allowPNG">PNG</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="allowWEBP" checked disabled>
+                                            <label class="form-check-label" for="allowWEBP">WebP</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Notification Settings -->
+                        <div class="col-lg-6 mb-4">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-warning text-dark">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-bell me-2"></i>
+                                        Notification Settings
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="emailNotifications" name="emailNotifications" <%= settings.emailNotifications ? 'checked' : '' %>>
+                                            <label class="form-check-label" for="emailNotifications">
+                                                Email Notifications
+                                            </label>
+                                        </div>
+                                        <div class="form-text">Send email notifications for important events</div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="smsNotifications" name="smsNotifications">
+                                            <label class="form-check-label" for="smsNotifications">
+                                                SMS Notifications
+                                            </label>
+                                        </div>
+                                        <div class="form-text">Send SMS notifications (requires SMS provider)</div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="pushNotifications" name="pushNotifications" checked>
+                                            <label class="form-check-label" for="pushNotifications">
+                                                Push Notifications
+                                            </label>
+                                        </div>
+                                        <div class="form-text">Real-time browser notifications</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Security Settings -->
+                        <div class="col-lg-6 mb-4">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-danger text-white">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-shield-alt me-2"></i>
+                                        Security Settings
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label for="minPasswordLength" class="form-label">Minimum Password Length</label>
+                                        <input type="number" class="form-control" id="minPasswordLength" name="minPasswordLength" value="6" min="4" max="20">
+                                        <div class="form-text">Minimum characters required for passwords</div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="requireStrongPassword" name="requireStrongPassword">
+                                            <label class="form-check-label" for="requireStrongPassword">
+                                                Require Strong Passwords
+                                            </label>
+                                        </div>
+                                        <div class="form-text">Require uppercase, lowercase, numbers, and symbols</div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="enableCaptcha" name="enableCaptcha">
+                                            <label class="form-check-label" for="enableCaptcha">
+                                                Enable CAPTCHA
+                                            </label>
+                                        </div>
+                                        <div class="form-text">Require CAPTCHA for registration and login</div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="maxLoginAttempts" class="form-label">Max Login Attempts</label>
+                                        <input type="number" class="form-control" id="maxLoginAttempts" name="maxLoginAttempts" value="5" min="3" max="10">
+                                        <div class="form-text">Lock account after failed attempts</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- System Information -->
+                        <div class="col-lg-6 mb-4">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-secondary text-white">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        System Information
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label class="form-label">System Version</label>
+                                        <input type="text" class="form-control" value="2.0.0" readonly>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Database Status</label>
+                                        <input type="text" class="form-control text-success" value="Connected" readonly>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Last Backup</label>
+                                        <input type="text" class="form-control" value="Never" readonly>
+                                    </div>
+
+                                    <div class="d-grid gap-2">
+                                        <button type="button" class="btn btn-outline-primary" onclick="createBackup()">
+                                            <i class="fas fa-download me-2"></i>Create Backup
+                                        </button>
+                                        <button type="button" class="btn btn-outline-warning" onclick="clearCache()">
+                                            <i class="fas fa-broom me-2"></i>Clear Cache
+                                        </button>
+                                        <button type="button" class="btn btn-outline-info" onclick="viewLogs()">
+                                            <i class="fas fa-file-alt me-2"></i>View System Logs
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Save Button -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between">
+                                <button type="button" class="btn btn-outline-secondary" onclick="resetSettings()">
+                                    <i class="fas fa-undo me-2"></i>Reset to Defaults
+                                </button>
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-save me-2"></i>Save Settings
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <%- include('../partials/footer') %>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Socket.IO -->
+    <script src="/socket.io/socket.io.js"></script>
+    <!-- Custom JS -->
+    <script src="/public/js/main.js"></script>
+
+    <script>
+    // Settings form submission
+    document.getElementById('settingsForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const formData = new FormData(this);
+        const settings = Object.fromEntries(formData);
+
+        // Convert checkboxes to booleans
+        const checkboxes = ['maintenanceMode', 'registrationEnabled', 'chatEnabled', 'emailNotifications', 'smsNotifications', 'pushNotifications', 'requireStrongPassword', 'enableCaptcha'];
+        checkboxes.forEach(checkbox => {
+            settings[checkbox] = this.querySelector(`[name="${checkbox}"]`).checked;
+        });
+
+        // Show loading state
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Saving...';
+        submitBtn.disabled = true;
+
+        fetch('/api/admin/settings', {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + localStorage.getItem('token')
+            },
+            body: JSON.stringify(settings)
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.message) {
+                alert('Settings saved successfully!');
+            } else {
+                throw new Error(result.error || 'Failed to save settings');
+            }
+        })
+        .catch(error => {
+            console.error('Save settings error:', error);
+            alert('Failed to save settings: ' + error.message);
+        })
+        .finally(() => {
+            // Reset button
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        });
+    });
+
+    // System maintenance functions
+    function createBackup() {
+        if (confirm('Create a system backup? This may take a few minutes.')) {
+            alert('Backup functionality would be implemented here');
+        }
+    }
+
+    function clearCache() {
+        if (confirm('Clear system cache? This will improve performance but may temporarily slow down the system.')) {
+            fetch('/api/admin/cache/clear', {
+                method: 'POST',
+                headers: {
+                    'Authorization': 'Bearer ' + localStorage.getItem('token')
+                }
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.message) {
+                    alert('Cache cleared successfully!');
+                } else {
+                    throw new Error(result.error || 'Failed to clear cache');
+                }
+            })
+            .catch(error => {
+                console.error('Clear cache error:', error);
+                alert('Failed to clear cache: ' + error.message);
+            });
+        }
+    }
+
+    function viewLogs() {
+        window.open('/admin/logs', '_blank');
+    }
+
+    function resetSettings() {
+        if (confirm('Reset all settings to default values? This action cannot be undone.')) {
+            window.location.reload();
+        }
+    }
+
+    // Real-time validation
+    document.getElementById('personalTradingFee').addEventListener('input', function() {
+        const paypalFee = parseFloat(document.getElementById('paypalTradingFee').value);
+        const personalFee = parseFloat(this.value);
+
+        if (personalFee >= paypalFee) {
+            this.classList.add('is-invalid');
+        } else {
+            this.classList.remove('is-invalid');
+        }
+    });
+
+    document.getElementById('paypalTradingFee').addEventListener('input', function() {
+        const personalFee = parseFloat(document.getElementById('personalTradingFee').value);
+        const paypalFee = parseFloat(this.value);
+
+        if (paypalFee <= personalFee) {
+            this.classList.add('is-invalid');
+        } else {
+            this.classList.remove('is-invalid');
+        }
+    });
+    </script>
+</body>
+</html>

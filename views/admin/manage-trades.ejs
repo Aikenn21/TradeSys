@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Trades - Admin Panel</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/public/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <%- include('../partials/navbar') %>
+
+    <!-- Flash Messages -->
+    <%- include('../partials/messages') %>
+
+    <!-- Main Content -->
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-warning text-dark">
+                        <h6 class="mb-0">
+                            <i class="fas fa-shield-alt me-2"></i>
+                            Admin Panel
+                        </h6>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        <a href="/admin" class="list-group-item list-group-item-action">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                        <a href="/admin/manage-accounts" class="list-group-item list-group-item-action">
+                            <i class="fas fa-users me-2"></i>Manage Accounts
+                        </a>
+                        <a href="/admin/manage-items" class="list-group-item list-group-item-action">
+                            <i class="fas fa-box me-2"></i>Manage Items
+                        </a>
+                        <a href="/admin/manage-trades" class="list-group-item list-group-item-action active">
+                            <i class="fas fa-handshake me-2"></i>Manage Trades
+                        </a>
+                        <a href="/admin/system-settings" class="list-group-item list-group-item-action">
+                            <i class="fas fa-cogs me-2"></i>System Settings
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10">
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <h1 class="h2 mb-3">
+                            <i class="fas fa-handshake me-2"></i>
+                            Manage Trades
+                        </h1>
+                        <p class="text-muted">Monitor and manage all trade transactions in the system</p>
+                    </div>
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="row mb-4">
+                    <div class="col-md-2-4 mb-3">
+                        <div class="card border-0 shadow-sm text-center">
+                            <div class="card-body">
+                                <i class="fas fa-handshake fa-2x text-primary mb-2"></i>
+                                <h4 class="fw-bold"><%= stats.totalTrades || 0 %></h4>
+                                <small class="text-muted">Total Trades</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2-4 mb-3">
+                        <div class="card border-0 shadow-sm text-center">
+                            <div class="card-body">
+                                <i class="fas fa-clock fa-2x text-warning mb-2"></i>
+                                <h4 class="fw-bold"><%= stats.pendingTrades || 0 %></h4>
+                                <small class="text-muted">Pending</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2-4 mb-3">
+                        <div class="card border-0 shadow-sm text-center">
+                            <div class="card-body">
+                                <i class="fas fa-check fa-2x text-info mb-2"></i>
+                                <h4 class="fw-bold"><%= stats.acceptedTrades || 0 %></h4>
+                                <small class="text-muted">Accepted</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2-4 mb-3">
+                        <div class="card border-0 shadow-sm text-center">
+                            <div class="card-body">
+                                <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                                <h4 class="fw-bold"><%= stats.completedTrades || 0 %></h4>
+                                <small class="text-muted">Completed</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2-4 mb-3">
+                        <div class="card border-0 shadow-sm text-center">
+                            <div class="card-body">
+                                <i class="fas fa-times-circle fa-2x text-danger mb-2"></i>
+                                <h4 class="fw-bold"><%= stats.cancelledTrades || 0 %></h4>
+                                <small class="text-muted">Cancelled</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter and Search -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body">
+                                <form id="filterForm" class="row g-3">
+                                    <div class="col-md-4">
+                                        <label for="status" class="form-label">Status</label>
+                                        <select class="form-select" id="status" name="status">
+                                            <option value="">All Trades</option>
+                                            <option value="PENDING" <%= filters.status === 'PENDING' ? 'selected' : '' %>>Pending</option>
+                                            <option value="ACCEPTED" <%= filters.status === 'ACCEPTED' ? 'selected' : '' %>>Accepted</option>
+                                            <option value="COMPLETED" <%= filters.status === 'COMPLETED' ? 'selected' : '' %>>Completed</option>
+                                            <option value="CANCELLED" <%= filters.status === 'CANCELLED' ? 'selected' : '' %>>Cancelled</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4 d-flex align-items-end">
+                                        <button type="submit" class="btn btn-primary me-2">
+                                            <i class="fas fa-search me-2"></i>Filter
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary" id="clearFilters">
+                                            <i class="fas fa-times me-2"></i>Clear
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trades List -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-white">
+                                <h5 class="mb-0">Trade Transactions</h5>
+                            </div>
+                            <div class="card-body p-0">
+                                <% if (trades && trades.length > 0) { %>
+                                    <% trades.forEach(trade => { %>
+                                        <div class="border-bottom p-3">
+                                            <div class="row align-items-center">
+                                                <div class="col-md-2">
+                                                    <% if (trade.item.images && trade.item.images.length > 0) { %>
+                                                        <img src="<%= trade.item.images[0] %>" class="rounded" style="width: 80px; height: 80px; object-fit: cover;" alt="<%= trade.item.title %>">
+                                                    <% } else { %>
+                                                        <div class="bg-light rounded d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                                                            <i class="fas fa-image text-muted"></i>
+                                                        </div>
+                                                    <% } %>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <h6 class="mb-1"><%= trade.item.title %></h6>
+                                                    <p class="text-muted small mb-1">₱<%= trade.item.price.toLocaleString() %></p>
+                                                    <small class="text-muted">
+                                                        <i class="fas fa-calendar me-1"></i>
+                                                        <%= new Date(trade.createdAt).toLocaleDateString() %>
+                                                    </small>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <small class="text-muted d-block">Requester</small>
+                                                    <strong><%= trade.requester.firstName %> <%= trade.requester.lastName %></strong>
+                                                    <small class="text-muted d-block">@<%= trade.requester.username %></small>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <small class="text-muted d-block">Owner</small>
+                                                    <strong><%= trade.receiver.firstName %> <%= trade.receiver.lastName %></strong>
+                                                    <small class="text-muted d-block">@<%= trade.receiver.username %></small>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <span class="badge bg-<%=
+                                                        trade.status === 'PENDING' ? 'warning' :
+                                                        trade.status === 'ACCEPTED' ? 'info' :
+                                                        trade.status === 'COMPLETED' ? 'success' :
+                                                        'danger'
+                                                    %> mb-2">
+                                                        <%= trade.status %>
+                                                    </span>
+                                                    <% if (trade.totalAmount) { %>
+                                                        <div class="small text-muted">
+                                                            Total: ₱<%= trade.totalAmount.toLocaleString() %>
+                                                        </div>
+                                                    <% } %>
+                                                </div>
+                                                <div class="col-md-1">
+                                                    <div class="dropdown">
+                                                        <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                                            <i class="fas fa-ellipsis-v"></i>
+                                                        </button>
+                                                        <ul class="dropdown-menu">
+                                                            <li><a class="dropdown-item" href="#" onclick="viewTradeDetails('<%= trade.id %>')">
+                                                                <i class="fas fa-eye me-2"></i>View Details
+                                                            </a></li>
+                                                            <% if (trade.status === 'PENDING') { %>
+                                                                <li><a class="dropdown-item text-success" href="#" onclick="updateTradeStatus('<%= trade.id %>', 'ACCEPTED')">
+                                                                    <i class="fas fa-check me-2"></i>Accept
+                                                                </a></li>
+                                                                <li><a class="dropdown-item text-danger" href="#" onclick="updateTradeStatus('<%= trade.id %>', 'CANCELLED')">
+                                                                    <i class="fas fa-times me-2"></i>Cancel
+                                                                </a></li>
+                                                            <% } else if (trade.status === 'ACCEPTED') { %>
+                                                                <li><a class="dropdown-item text-success" href="#" onclick="updateTradeStatus('<%= trade.id %>', 'COMPLETED')">
+                                                                    <i class="fas fa-check-circle me-2"></i>Complete
+                                                                </a></li>
+                                                                <li><a class="dropdown-item text-danger" href="#" onclick="updateTradeStatus('<%= trade.id %>', 'CANCELLED')">
+                                                                    <i class="fas fa-times me-2"></i>Cancel
+                                                                </a></li>
+                                                            <% } %>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <% if (trade.message) { %>
+                                                <div class="row mt-2">
+                                                    <div class="col-12">
+                                                        <div class="bg-light p-2 rounded">
+                                                            <small class="text-muted">Message:</small>
+                                                            <p class="mb-0 small"><%= trade.message %></p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            <% } %>
+                                        </div>
+                                    <% }); %>
+                                <% } else { %>
+                                    <div class="text-center py-5">
+                                        <i class="fas fa-handshake fa-3x text-muted mb-3"></i>
+                                        <h3>No trades found</h3>
+                                        <p class="text-muted">No trades match your current filters.</p>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                <% if (pagination && pagination.pages > 1) { %>
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <nav aria-label="Trades pagination">
+                            <ul class="pagination justify-content-center">
+                                <li class="page-item <%= pagination.page <= 1 ? 'disabled' : '' %>">
+                                    <a class="page-link" href="?page=<%= pagination.page - 1 %>&<%= new URLSearchParams(filters).toString() %>">Previous</a>
+                                </li>
+
+                                <% for (let i = Math.max(1, pagination.page - 2); i <= Math.min(pagination.pages, pagination.page + 2); i++) { %>
+                                    <li class="page-item <%= i === pagination.page ? 'active' : '' %>">
+                                        <a class="page-link" href="?page=<%= i %>&<%= new URLSearchParams(filters).toString() %>"><%= i %></a>
+                                    </li>
+                                <% } %>
+
+                                <li class="page-item <%= pagination.page >= pagination.pages ? 'disabled' : '' %>">
+                                    <a class="page-link" href="?page=<%= pagination.page + 1 %>&<%= new URLSearchParams(filters).toString() %>">Next</a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trade Details Modal -->
+    <div class="modal fade" id="tradeDetailsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-handshake me-2"></i>Trade Details
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="tradeDetailsContent">
+                    <!-- Trade details will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <%- include('../partials/footer') %>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Socket.IO -->
+    <script src="/socket.io/socket.io.js"></script>
+    <!-- Custom JS -->
+    <script src="/public/js/main.js"></script>
+
+    <script>
+    // Filter form submission
+    document.getElementById('filterForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+        const params = new URLSearchParams();
+
+        for (let [key, value] of formData.entries()) {
+            if (value.trim() !== '') {
+                params.append(key, value);
+            }
+        }
+
+        window.location.href = '/admin/manage-trades?' + params.toString();
+    });
+
+    // Clear filters
+    document.getElementById('clearFilters').addEventListener('click', function() {
+        window.location.href = '/admin/manage-trades';
+    });
+
+    // View trade details
+    function viewTradeDetails(tradeId) {
+        fetch(`/api/trades/${tradeId}`, {
+            headers: {
+                'Authorization': 'Bearer ' + localStorage.getItem('token')
+            }
+        })
+        .then(response => response.json())
+        .then(trade => {
+            const modalContent = document.getElementById('tradeDetailsContent');
+            modalContent.innerHTML = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Item Details</h6>
+                        <div class="card">
+                            <div class="card-body">
+                                <h6 class="card-title">${trade.item.title}</h6>
+                                <p class="card-text">${trade.item.description}</p>
+                                <p><strong>Price:</strong> ₱${trade.item.price.toLocaleString()}</p>
+                                <p><strong>Condition:</strong> ${trade.item.condition}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Trade Information</h6>
+                        <div class="card">
+                            <div class="card-body">
+                                <p><strong>Status:</strong>
+                                    <span class="badge bg-${
+                                        trade.status === 'ACCEPTED' ? 'success' :
+                                        trade.status === 'PENDING' ? 'warning' :
+                                        trade.status === 'CANCELLED' ? 'danger' : 'secondary'
+                                    }">${trade.status}</span>
+                                </p>
+                                <p><strong>Requester:</strong> ${trade.requester.firstName} ${trade.requester.lastName}</p>
+                                <p><strong>Owner:</strong> ${trade.receiver.firstName} ${trade.receiver.lastName}</p>
+                                <p><strong>Created:</strong> ${new Date(trade.createdAt).toLocaleString()}</p>
+                                ${trade.message ? `<p><strong>Message:</strong> ${trade.message}</p>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            new bootstrap.Modal(document.getElementById('tradeDetailsModal')).show();
+        })
+        .catch(error => {
+            console.error('Error loading trade details:', error);
+            alert('Failed to load trade details');
+        });
+    }
+
+    // Update trade status
+    function updateTradeStatus(tradeId, newStatus) {
+        const action = newStatus.toLowerCase();
+
+        if (confirm(`Are you sure you want to ${action} this trade?`)) {
+            fetch(`/api/trades/${tradeId}/status`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + localStorage.getItem('token')
+                },
+                body: JSON.stringify({ status: newStatus })
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.message) {
+                    alert(result.message);
+                    window.location.reload();
+                } else {
+                    throw new Error(result.error || 'Failed to update trade status');
+                }
+            })
+            .catch(error => {
+                console.error('Update trade status error:', error);
+                alert('Failed to update trade status: ' + error.message);
+            });
+        }
+    }
+    </script>
+</body>
+</html>

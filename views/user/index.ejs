@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard - Trading System</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/public/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <%- include('../partials/navbar') %>
+
+    <!-- Flash Messages -->
+    <%- include('../partials/messages') %>
+
+    <!-- Main Content -->
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h6 class="mb-0">
+                            <i class="fas fa-user me-2"></i>
+                            User Menu
+                        </h6>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        <a href="/user" class="list-group-item list-group-item-action active">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                        <a href="/user/global-offers" class="list-group-item list-group-item-action">
+                            <i class="fas fa-globe me-2"></i>Global Trading Offers
+                        </a>
+                        <a href="/user/my-offers" class="list-group-item list-group-item-action">
+                            <i class="fas fa-box me-2"></i>My Inventory Offers
+                        </a>
+                        <a href="/user/create-offer" class="list-group-item list-group-item-action">
+                            <i class="fas fa-plus me-2"></i>Create Item Offer
+                        </a>
+                        <a href="/user/profile" class="list-group-item list-group-item-action">
+                            <i class="fas fa-user-edit me-2"></i>Profile Info
+                        </a>
+                        <a href="/user/chat" class="list-group-item list-group-item-action">
+                            <i class="fas fa-comments me-2"></i>Chat Sessions
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Dashboard Content -->
+            <div class="col-md-9 col-lg-10">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h1 class="h2 mb-3">
+                            <i class="fas fa-tachometer-alt me-2"></i>
+                            Welcome back, <%= user.firstName %>!
+                        </h1>
+                        <p class="text-muted">Here's an overview of your trading activity.</p>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="row mb-5">
+                    <div class="col-md-3 mb-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center">
+                                <div class="text-primary mb-3">
+                                    <i class="fas fa-box fa-3x"></i>
+                                </div>
+                                <h3 class="fw-bold"><%= stats.totalItems || 0 %></h3>
+                                <p class="text-muted mb-2">My Items</p>
+                                <small class="text-success">
+                                    <i class="fas fa-arrow-up me-1"></i>
+                                    <%= stats.activeItems || 0 %> active
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center">
+                                <div class="text-warning mb-3">
+                                    <i class="fas fa-handshake fa-3x"></i>
+                                </div>
+                                <h3 class="fw-bold"><%= stats.totalTrades || 0 %></h3>
+                                <p class="text-muted mb-2">Total Trades</p>
+                                <small class="text-info">
+                                    <i class="fas fa-clock me-1"></i>
+                                    <%= stats.pendingTrades || 0 %> pending
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center">
+                                <div class="text-success mb-3">
+                                    <i class="fas fa-check-circle fa-3x"></i>
+                                </div>
+                                <h3 class="fw-bold"><%= stats.completedTrades || 0 %></h3>
+                                <p class="text-muted mb-2">Completed</p>
+                                <small class="text-success">
+                                    <i class="fas fa-percentage me-1"></i>
+                                    <%= stats.totalTrades > 0 ? Math.round((stats.completedTrades / stats.totalTrades) * 100) : 0 %>% success rate
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center">
+                                <div class="text-info mb-3">
+                                    <i class="fas fa-comments fa-3x"></i>
+                                </div>
+                                <h3 class="fw-bold"><%= stats.activeChatSessions || 0 %></h3>
+                                <p class="text-muted mb-2">Active Chats</p>
+                                <small class="text-warning">
+                                    <i class="fas fa-message me-1"></i>
+                                    <%= stats.unreadMessages || 0 %> unread
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="row mb-5">
+                    <div class="col-12">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-bolt me-2"></i>
+                                    Quick Actions
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-3 mb-3">
+                                        <a href="/user/create-offer" class="btn btn-primary w-100 py-3">
+                                            <i class="fas fa-plus fa-2x d-block mb-2"></i>
+                                            Create New Item
+                                        </a>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <a href="/user/global-offers" class="btn btn-outline-primary w-100 py-3">
+                                            <i class="fas fa-search fa-2x d-block mb-2"></i>
+                                            Browse Items
+                                        </a>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <a href="/user/my-offers" class="btn btn-outline-success w-100 py-3">
+                                            <i class="fas fa-box fa-2x d-block mb-2"></i>
+                                            My Inventory
+                                        </a>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <a href="/user/chat" class="btn btn-outline-info w-100 py-3">
+                                            <i class="fas fa-comments fa-2x d-block mb-2"></i>
+                                            Open Chat
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Recent Items -->
+                    <div class="col-lg-6 mb-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-box me-2"></i>
+                                    My Recent Items
+                                </h5>
+                                <a href="/user/my-offers" class="btn btn-sm btn-outline-primary">View All</a>
+                            </div>
+                            <div class="card-body">
+                                <% if (recentItems && recentItems.length > 0) { %>
+                                    <% recentItems.forEach(item => { %>
+                                        <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
+                                            <% if (item.images && item.images.length > 0) { %>
+                                                <img src="<%= item.images[0] %>" class="rounded me-3" style="width: 60px; height: 60px; object-fit: cover;" alt="<%= item.title %>">
+                                            <% } else { %>
+                                                <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                                    <i class="fas fa-image text-muted"></i>
+                                                </div>
+                                            <% } %>
+                                            <div class="flex-grow-1">
+                                                <h6 class="mb-1"><%= item.title %></h6>
+                                                <p class="text-muted small mb-1">₱<%= item.price.toLocaleString() %></p>
+                                                <span class="badge bg-<%= item.isActive ? 'success' : 'secondary' %> small">
+                                                    <%= item.isActive ? 'Active' : 'Inactive' %>
+                                                </span>
+                                            </div>
+                                            <div class="ms-2">
+                                                <a href="/user/global-offers/<%= item.id %>" class="btn btn-sm btn-outline-primary">View</a>
+                                            </div>
+                                        </div>
+                                    <% }); %>
+                                <% } else { %>
+                                    <div class="text-center py-4">
+                                        <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+                                        <p class="text-muted">No items yet.</p>
+                                        <a href="/user/create-offer" class="btn btn-primary">Create Your First Item</a>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Trades -->
+                    <div class="col-lg-6 mb-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-handshake me-2"></i>
+                                    Recent Trade Activity
+                                </h5>
+                                <a href="/user/chat" class="btn btn-sm btn-outline-primary">View All</a>
+                            </div>
+                            <div class="card-body">
+                                <% if (recentTrades && recentTrades.length > 0) { %>
+                                    <% recentTrades.forEach(trade => { %>
+                                        <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
+                                            <% if (trade.item.images && trade.item.images.length > 0) { %>
+                                                <img src="<%= trade.item.images[0] %>" class="rounded me-3" style="width: 60px; height: 60px; object-fit: cover;" alt="<%= trade.item.title %>">
+                                            <% } else { %>
+                                                <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                                    <i class="fas fa-image text-muted"></i>
+                                                </div>
+                                            <% } %>
+                                            <div class="flex-grow-1">
+                                                <h6 class="mb-1"><%= trade.item.title %></h6>
+                                                <p class="text-muted small mb-1">
+                                                    <%= trade.requesterId === user.id ? 'Requested from' : 'Request from' %>
+                                                    <%= trade.requesterId === user.id ? trade.receiver.username : trade.requester.username %>
+                                                </p>
+                                                <span class="badge bg-<%=
+                                                    trade.status === 'PENDING' ? 'warning' :
+                                                    trade.status === 'ACCEPTED' ? 'info' :
+                                                    trade.status === 'COMPLETED' ? 'success' :
+                                                    'secondary'
+                                                %> small">
+                                                    <%= trade.status %>
+                                                </span>
+                                            </div>
+                                            <div class="ms-2">
+                                                <a href="/user/chat/<%= trade.id %>" class="btn btn-sm btn-outline-primary">View</a>
+                                            </div>
+                                        </div>
+                                    <% }); %>
+                                <% } else { %>
+                                    <div class="text-center py-4">
+                                        <i class="fas fa-handshake fa-3x text-muted mb-3"></i>
+                                        <p class="text-muted">No trades yet.</p>
+                                        <a href="/user/global-offers" class="btn btn-primary">Browse Items to Trade</a>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <%- include('../partials/footer') %>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Socket.IO -->
+    <script src="/socket.io/socket.io.js"></script>
+    <!-- Custom JS -->
+    <script src="/public/js/main.js"></script>
+</body>
+</html>

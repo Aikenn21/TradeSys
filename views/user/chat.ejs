@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Sessions - Trading System</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/public/css/style.css">
+    <style>
+    .chat-list {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+    .chat-window {
+        height: 500px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+    }
+    .messages-container {
+        height: 380px;
+        overflow-y: auto;
+        padding: 15px;
+        background-color: #f8f9fa;
+    }
+    .message {
+        margin-bottom: 15px;
+    }
+    .message.own {
+        text-align: right;
+    }
+    .message.own .message-bubble {
+        background-color: #007bff;
+        color: white;
+        margin-left: auto;
+    }
+    .message.other .message-bubble {
+        background-color: white;
+        color: #333;
+        margin-right: auto;
+    }
+    .message-bubble {
+        display: inline-block;
+        max-width: 70%;
+        padding: 10px 15px;
+        border-radius: 18px;
+        word-wrap: break-word;
+    }
+    .message-time {
+        font-size: 0.75rem;
+        color: #6c757d;
+        margin-top: 5px;
+    }
+    .chat-input-area {
+        padding: 15px;
+        border-top: 1px solid #ddd;
+        background-color: white;
+    }
+    .online-indicator {
+        width: 8px;
+        height: 8px;
+        background-color: #28a745;
+        border-radius: 50%;
+        display: inline-block;
+        margin-left: 5px;
+    }
+    .offline-indicator {
+        width: 8px;
+        height: 8px;
+        background-color: #6c757d;
+        border-radius: 50%;
+        display: inline-block;
+        margin-left: 5px;
+    }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <%- include('../partials/navbar') %>
+
+    <!-- Flash Messages -->
+    <%- include('../partials/messages') %>
+
+    <!-- Main Content -->
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h6 class="mb-0">
+                            <i class="fas fa-user me-2"></i>
+                            User Menu
+                        </h6>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        <a href="/user" class="list-group-item list-group-item-action">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                        <a href="/user/global-offers" class="list-group-item list-group-item-action">
+                            <i class="fas fa-globe me-2"></i>Global Trading Offers
+                        </a>
+                        <a href="/user/my-offers" class="list-group-item list-group-item-action">
+                            <i class="fas fa-box me-2"></i>My Inventory Offers
+                        </a>
+                        <a href="/user/create-offer" class="list-group-item list-group-item-action">
+                            <i class="fas fa-plus me-2"></i>Create Item Offer
+                        </a>
+                        <a href="/user/profile" class="list-group-item list-group-item-action">
+                            <i class="fas fa-user-edit me-2"></i>Profile Info
+                        </a>
+                        <a href="/user/chat" class="list-group-item list-group-item-action active">
+                            <i class="fas fa-comments me-2"></i>Chat Sessions
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h1 class="h2 mb-3">
+                            <i class="fas fa-comments me-2"></i>
+                            Chat Sessions
+                        </h1>
+                        <p class="text-muted">Communicate with trading partners about your deals</p>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Chat Sessions List -->
+                    <div class="col-lg-4">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-list me-2"></i>
+                                    Active Chats
+                                </h5>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="chat-list">
+                                    <% if (chatSessions && chatSessions.length > 0) { %>
+                                        <% chatSessions.forEach(session => { %>
+                                            <div class="chat-session-item p-3 border-bottom <%= session.id === activeSessionId ? 'bg-primary bg-opacity-10' : '' %>"
+                                                 style="cursor: pointer;" onclick="loadChatSession('<%= session.id %>')">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="flex-shrink-0">
+                                                        <% if (session.otherUser.avatar) { %>
+                                                            <img src="<%= session.otherUser.avatar %>" class="rounded-circle" width="40" height="40" alt="Avatar">
+                                                        <% } else { %>
+                                                            <div class="bg-primary bg-opacity-20 rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                                                <i class="fas fa-user text-primary"></i>
+                                                            </div>
+                                                        <% } %>
+                                                    </div>
+                                                    <div class="flex-grow-1 ms-3">
+                                                        <h6 class="mb-1">
+                                                            <%= session.otherUser.firstName %> <%= session.otherUser.lastName %>
+                                                            <span class="<%= session.otherUser.isOnline ? 'online' : 'offline' %>-indicator"></span>
+                                                        </h6>
+                                                        <p class="mb-1 text-muted small">
+                                                            <%= session.trade.item.title %>
+                                                        </p>
+                                                        <% if (session.lastMessage) { %>
+                                                            <p class="mb-0 text-muted small">
+                                                                <%= session.lastMessage.content.length > 30 ? session.lastMessage.content.substring(0, 30) + '...' : session.lastMessage.content %>
+                                                            </p>
+                                                        <% } %>
+                                                    </div>
+                                                    <div class="flex-shrink-0">
+                                                        <% if (session.unreadCount > 0) { %>
+                                                            <span class="badge bg-danger rounded-pill"><%= session.unreadCount %></span>
+                                                        <% } %>
+                                                        <small class="text-muted d-block text-end">
+                                                            <%= session.lastMessage ? new Date(session.lastMessage.createdAt).toLocaleDateString() : new Date(session.createdAt).toLocaleDateString() %>
+                                                        </small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        <% }); %>
+                                    <% } else { %>
+                                        <div class="text-center py-5">
+                                            <i class="fas fa-comments fa-3x text-muted mb-3"></i>
+                                            <h5>No chat sessions</h5>
+                                            <p class="text-muted">Chat sessions are created when trade requests are accepted.</p>
+                                            <a href="/user/global-offers" class="btn btn-primary">
+                                                <i class="fas fa-search me-2"></i>Browse Items
+                                            </a>
+                                        </div>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chat Window -->
+                    <div class="col-lg-8">
+                        <div class="card border-0 shadow-sm">
+                            <% if (activeSession) { %>
+                                <div class="card-header bg-primary text-white">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0">
+                                            <% if (activeSession.otherUser.avatar) { %>
+                                                <img src="<%= activeSession.otherUser.avatar %>" class="rounded-circle" width="35" height="35" alt="Avatar">
+                                            <% } else { %>
+                                                <div class="bg-white bg-opacity-20 rounded-circle d-flex align-items-center justify-content-center" style="width: 35px; height: 35px;">
+                                                    <i class="fas fa-user"></i>
+                                                </div>
+                                            <% } %>
+                                        </div>
+                                        <div class="flex-grow-1 ms-3">
+                                            <h6 class="mb-0">
+                                                <%= activeSession.otherUser.firstName %> <%= activeSession.otherUser.lastName %>
+                                                <span class="<%= activeSession.otherUser.isOnline ? 'online' : 'offline' %>-indicator"></span>
+                                            </h6>
+                                            <small>Trading: <%= activeSession.trade.item.title %></small>
+                                        </div>
+                                        <div class="flex-shrink-0">
+                                            <button class="btn btn-outline-light btn-sm" onclick="viewTradeDetails('<%= activeSession.trade.id %>')">
+                                                <i class="fas fa-info-circle me-1"></i>Trade Details
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="chat-window">
+                                    <div class="messages-container" id="messagesContainer">
+                                        <% if (messages && messages.length > 0) { %>
+                                            <% messages.forEach(message => { %>
+                                                <div class="message <%= message.senderId === user.id ? 'own' : 'other' %>">
+                                                    <div class="message-bubble">
+                                                        <%= message.content %>
+                                                    </div>
+                                                    <div class="message-time">
+                                                        <%= new Date(message.createdAt).toLocaleString() %>
+                                                    </div>
+                                                </div>
+                                            <% }); %>
+                                        <% } else { %>
+                                            <div class="text-center py-4">
+                                                <i class="fas fa-comment-dots fa-2x text-muted mb-2"></i>
+                                                <p class="text-muted">Start your conversation!</p>
+                                            </div>
+                                        <% } %>
+                                    </div>
+                                    <div class="chat-input-area">
+                                        <form id="messageForm" class="d-flex">
+                                            <input type="hidden" id="sessionId" value="<%= activeSession.id %>">
+                                            <input type="text" class="form-control me-2" id="messageInput" placeholder="Type your message..." required>
+                                            <button type="submit" class="btn btn-primary">
+                                                <i class="fas fa-paper-plane"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            <% } else { %>
+                                <div class="card-body text-center py-5">
+                                    <i class="fas fa-comments fa-4x text-muted mb-4"></i>
+                                    <h4>Select a chat session</h4>
+                                    <p class="text-muted">Choose a conversation from the left to start chatting</p>
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trade Details Modal -->
+    <div class="modal fade" id="tradeDetailsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-handshake me-2"></i>Trade Details
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="tradeDetailsContent">
+                    <!-- Trade details will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <%- include('../partials/footer') %>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Socket.IO -->
+    <script src="/socket.io/socket.io.js"></script>
+    <!-- Custom JS -->
+    <script src="/public/js/main.js"></script>
+
+    <script>
+    let socket;
+    let currentSessionId = '<%= activeSession ? activeSession.id : "" %>';
+
+    // Initialize Socket.IO connection
+    function initializeSocket() {
+        socket = io();
+
+        // Join user room for notifications
+        socket.emit('join_user_room', {
+            userId: '<%= user.id %>',
+            token: localStorage.getItem('token')
+        });
+
+        // Join current chat session if active
+        if (currentSessionId) {
+            socket.emit('join_chat', {
+                sessionId: currentSessionId,
+                token: localStorage.getItem('token')
+            });
+        }
+
+        // Listen for new messages
+        socket.on('new_message', function(data) {
+            if (data.sessionId === currentSessionId) {
+                addMessageToChat(data.message, false);
+                scrollToBottom();
+            } else {
+                // Update unread count for other sessions
+                updateUnreadCount(data.sessionId);
+            }
+        });
+
+        // Listen for user status updates
+        socket.on('user_status_changed', function(data) {
+            updateUserStatus(data.userId, data.isOnline);
+        });
+    }
+
+    // Add message to chat window
+    function addMessageToChat(message, isOwn) {
+        const messagesContainer = document.getElementById('messagesContainer');
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${isOwn ? 'own' : 'other'}`;
+
+        messageDiv.innerHTML = `
+            <div class="message-bubble">
+                ${message.content}
+            </div>
+            <div class="message-time">
+                ${new Date(message.createdAt).toLocaleString()}
+            </div>
+        `;
+
+        messagesContainer.appendChild(messageDiv);
+    }
+
+    // Scroll to bottom of messages
+    function scrollToBottom() {
+        const messagesContainer = document.getElementById('messagesContainer');
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    // Load chat session
+    function loadChatSession(sessionId) {
+        window.location.href = `/user/chat?session=${sessionId}`;
+    }
+
+    // Send message
+    document.getElementById('messageForm')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const messageInput = document.getElementById('messageInput');
+        const sessionId = document.getElementById('sessionId').value;
+        const content = messageInput.value.trim();
+
+        if (!content) return;
+
+        // Send via Socket.IO for real-time delivery
+        socket.emit('send_message', {
+            sessionId: sessionId,
+            content: content,
+            token: localStorage.getItem('token')
+        });
+
+        // Add message to UI immediately
+        const message = {
+            content: content,
+            createdAt: new Date().toISOString(),
+            senderId: '<%= user.id %>'
+        };
+
+        addMessageToChat(message, true);
+        messageInput.value = '';
+        scrollToBottom();
+    });
+
+    // View trade details
+    function viewTradeDetails(tradeId) {
+        fetch(`/api/trades/${tradeId}`, {
+            headers: {
+                'Authorization': 'Bearer ' + localStorage.getItem('token')
+            }
+        })
+        .then(response => response.json())
+        .then(trade => {
+            const modalContent = document.getElementById('tradeDetailsContent');
+            modalContent.innerHTML = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Item Details</h6>
+                        <div class="card">
+                            <div class="card-body">
+                                <h6 class="card-title">${trade.item.title}</h6>
+                                <p class="card-text">${trade.item.description}</p>
+                                <p><strong>Price:</strong> ₱${trade.item.price.toLocaleString()}</p>
+                                <p><strong>Condition:</strong> ${trade.item.condition}</p>
+                                <p><strong>Trading Fee:</strong> ₱${trade.item.tradingFee.toLocaleString()}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Trade Information</h6>
+                        <div class="card">
+                            <div class="card-body">
+                                <p><strong>Status:</strong>
+                                    <span class="badge bg-${
+                                        trade.status === 'ACCEPTED' ? 'success' :
+                                        trade.status === 'PENDING' ? 'warning' :
+                                        trade.status === 'CANCELLED' ? 'danger' : 'secondary'
+                                    }">${trade.status}</span>
+                                </p>
+                                <p><strong>Buyer:</strong> ${trade.buyer.firstName} ${trade.buyer.lastName}</p>
+                                <p><strong>Seller:</strong> ${trade.seller.firstName} ${trade.seller.lastName}</p>
+                                <p><strong>Created:</strong> ${new Date(trade.createdAt).toLocaleString()}</p>
+                                ${trade.completedAt ? `<p><strong>Completed:</strong> ${new Date(trade.completedAt).toLocaleString()}</p>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            new bootstrap.Modal(document.getElementById('tradeDetailsModal')).show();
+        })
+        .catch(error => {
+            console.error('Error loading trade details:', error);
+            alert('Failed to load trade details');
+        });
+    }
+
+    // Update user online status
+    function updateUserStatus(userId, isOnline) {
+        const indicators = document.querySelectorAll(`[data-user-id="${userId}"] .online-indicator, [data-user-id="${userId}"] .offline-indicator`);
+        indicators.forEach(indicator => {
+            indicator.className = isOnline ? 'online-indicator' : 'offline-indicator';
+        });
+    }
+
+    // Update unread count
+    function updateUnreadCount(sessionId) {
+        // This would typically update the unread badge in the chat list
+        // Implementation depends on how you want to handle unread counts
+    }
+
+    // Initialize everything when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeSocket();
+
+        // Scroll to bottom on load
+        if (currentSessionId) {
+            scrollToBottom();
+        }
+
+        // Auto-focus message input
+        const messageInput = document.getElementById('messageInput');
+        if (messageInput) {
+            messageInput.focus();
+        }
+    });
+
+    // Handle Enter key in message input
+    document.getElementById('messageInput')?.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            document.getElementById('messageForm').dispatchEvent(new Event('submit'));
+        }
+    });
+    </script>
+</body>
+</html>

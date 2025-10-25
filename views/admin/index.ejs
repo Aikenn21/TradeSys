@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Trading System</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/public/css/style.css">
+    <style>
+    .stats-card {
+        transition: transform 0.2s;
+    }
+    .stats-card:hover {
+        transform: translateY(-2px);
+    }
+    .chart-container {
+        position: relative;
+        height: 300px;
+    }
+    .recent-activity {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+    .activity-item {
+        border-left: 3px solid #dee2e6;
+        padding-left: 15px;
+        margin-bottom: 15px;
+    }
+    .activity-item.user { border-left-color: #0d6efd; }
+    .activity-item.item { border-left-color: #198754; }
+    .activity-item.trade { border-left-color: #ffc107; }
+    .activity-item.alert { border-left-color: #dc3545; }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <%- include('../partials/navbar') %>
+
+    <!-- Flash Messages -->
+    <%- include('../partials/messages') %>
+
+    <!-- Main Content -->
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-warning text-dark">
+                        <h6 class="mb-0">
+                            <i class="fas fa-shield-alt me-2"></i>
+                            Admin Panel
+                        </h6>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        <a href="/admin" class="list-group-item list-group-item-action active">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                        <a href="/admin/manage-accounts" class="list-group-item list-group-item-action">
+                            <i class="fas fa-users me-2"></i>Manage Accounts
+                        </a>
+                        <a href="/admin/manage-items" class="list-group-item list-group-item-action">
+                            <i class="fas fa-box me-2"></i>Manage Items
+                        </a>
+                        <a href="/admin/manage-trades" class="list-group-item list-group-item-action">
+                            <i class="fas fa-handshake me-2"></i>Manage Trades
+                        </a>
+                        <a href="/admin/generate-report" class="list-group-item list-group-item-action">
+                            <i class="fas fa-chart-bar me-2"></i>Generate Report
+                        </a>
+                        <a href="/admin/send-broadcast" class="list-group-item list-group-item-action">
+                            <i class="fas fa-bullhorn me-2"></i>Send Broadcast
+                        </a>
+                        <a href="/admin/system-settings" class="list-group-item list-group-item-action">
+                            <i class="fas fa-cogs me-2"></i>System Settings
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10">
+                <!-- Welcome Header -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h1 class="h2 mb-1">
+                                    <i class="fas fa-tachometer-alt me-2"></i>
+                                    Admin Dashboard
+                                </h1>
+                                <p class="text-muted mb-0">Welcome back, <%= user.firstName %>! Here's what's happening in your trading system.</p>
+                            </div>
+                            <div class="text-end">
+                                <small class="text-muted">Last updated: <%= new Date().toLocaleString() %></small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Key Statistics -->
+                <div class="row mb-4">
+                    <div class="col-lg-3 col-md-6 mb-3">
+                        <div class="card border-0 shadow-sm stats-card h-100">
+                            <div class="card-body text-center">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <i class="fas fa-users fa-2x text-primary"></i>
+                                    <div class="text-end">
+                                        <h3 class="fw-bold mb-0"><%= stats.totalUsers || 0 %></h3>
+                                        <small class="text-success">
+                                            <i class="fas fa-arrow-up me-1"></i>+<%= stats.newUsersToday || 0 %> today
+                                        </small>
+                                    </div>
+                                </div>
+                                <h6 class="text-muted mb-0">Total Users</h6>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6 mb-3">
+                        <div class="card border-0 shadow-sm stats-card h-100">
+                            <div class="card-body text-center">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <i class="fas fa-box fa-2x text-success"></i>
+                                    <div class="text-end">
+                                        <h3 class="fw-bold mb-0"><%= stats.totalItems || 0 %></h3>
+                                        <small class="text-success">
+                                            <i class="fas fa-arrow-up me-1"></i>+<%= stats.newItemsToday || 0 %> today
+                                        </small>
+                                    </div>
+                                </div>
+                                <h6 class="text-muted mb-0">Total Items</h6>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6 mb-3">
+                        <div class="card border-0 shadow-sm stats-card h-100">
+                            <div class="card-body text-center">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <i class="fas fa-handshake fa-2x text-warning"></i>
+                                    <div class="text-end">
+                                        <h3 class="fw-bold mb-0"><%= stats.totalTrades || 0 %></h3>
+                                        <small class="text-warning">
+                                            <i class="fas fa-clock me-1"></i><%= stats.pendingTrades || 0 %> pending
+                                        </small>
+                                    </div>
+                                </div>
+                                <h6 class="text-muted mb-0">Total Trades</h6>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6 mb-3">
+                        <div class="card border-0 shadow-sm stats-card h-100">
+                            <div class="card-body text-center">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <i class="fas fa-peso-sign fa-2x text-info"></i>
+                                    <div class="text-end">
+                                        <h3 class="fw-bold mb-0">₱<%= (stats.totalRevenue || 0).toLocaleString() %></h3>
+                                        <small class="text-info">
+                                            <i class="fas fa-chart-line me-1"></i>+₱<%= (stats.revenueToday || 0).toLocaleString() %> today
+                                        </small>
+                                    </div>
+                                </div>
+                                <h6 class="text-muted mb-0">Total Revenue</h6>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="row mb-4">
+                    <div class="col-lg-8 mb-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-white">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-chart-line me-2"></i>
+                                        Trading Activity (Last 30 Days)
+                                    </h5>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" class="btn btn-outline-secondary active" data-period="30">30 Days</button>
+                                        <button type="button" class="btn btn-outline-secondary" data-period="7">7 Days</button>
+                                        <button type="button" class="btn btn-outline-secondary" data-period="1">Today</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container">
+                                    <canvas id="activityChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4 mb-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-chart-pie me-2"></i>
+                                    Item Categories
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container">
+                                    <canvas id="categoriesChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions and Recent Activity -->
+                <div class="row mb-4">
+                    <div class="col-lg-4 mb-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-bolt me-2"></i>
+                                    Quick Actions
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-grid gap-2">
+                                    <a href="/admin/manage-accounts" class="btn btn-outline-primary text-start">
+                                        <i class="fas fa-users me-2"></i><span>Manage Users</span>
+                                    </a>
+                                    <a href="/admin/manage-items" class="btn btn-outline-success text-start">
+                                        <i class="fas fa-box me-2"></i><span>Manage Items</span>
+                                    </a>
+                                    <a href="/admin/manage-trades" class="btn btn-outline-warning text-start">
+                                        <i class="fas fa-handshake me-2"></i><span>Manage Trades</span>
+                                    </a>
+                                    <a href="/admin/generate-report" class="btn btn-outline-danger text-start">
+                                        <i class="fas fa-file-pdf me-2"></i><span>Generate Report</span>
+                                    </a>
+                                    <a href="/admin/send-broadcast" class="btn btn-outline-info text-start">
+                                        <i class="fas fa-bullhorn me-2"></i><span>Send Broadcast</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-8 mb-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-white">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-clock me-2"></i>
+                                        Recent Activity
+                                    </h5>
+                                    <a href="/admin/activity-log" class="btn btn-outline-primary btn-sm">
+                                        View All
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="recent-activity">
+                                    <% if (recentActivity && recentActivity.length > 0) { %>
+                                        <% recentActivity.forEach(activity => { %>
+                                            <div class="activity-item <%= activity.type %>">
+                                                <div class="d-flex justify-content-between align-items-start">
+                                                    <div>
+                                                        <h6 class="mb-1"><%= activity.title %></h6>
+                                                        <p class="mb-1 text-muted small"><%= activity.description %></p>
+                                                        <small class="text-muted">
+                                                            <i class="fas fa-clock me-1"></i>
+                                                            <%= new Date(activity.createdAt).toLocaleString() %>
+                                                        </small>
+                                                    </div>
+                                                    <span class="badge bg-<%= activity.type === 'user' ? 'primary' : activity.type === 'item' ? 'success' : activity.type === 'trade' ? 'warning' : 'danger' %>">
+                                                        <%= activity.type.toUpperCase() %>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        <% }); %>
+                                    <% } else { %>
+                                        <div class="text-center py-4">
+                                            <i class="fas fa-clock fa-2x text-muted mb-2"></i>
+                                            <p class="text-muted">No recent activity</p>
+                                        </div>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Status -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-server me-2"></i>
+                                    System Status
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-3 mb-3">
+                                        <div class="text-center">
+                                            <i class="fas fa-database fa-2x text-success mb-2"></i>
+                                            <h6>Database</h6>
+                                            <span class="badge bg-success">Online</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <div class="text-center">
+                                            <i class="fas fa-cloud fa-2x text-success mb-2"></i>
+                                            <h6>File Storage</h6>
+                                            <span class="badge bg-success">Healthy</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <div class="text-center">
+                                            <i class="fas fa-comments fa-2x text-success mb-2"></i>
+                                            <h6>Real-time Chat</h6>
+                                            <span class="badge bg-success">Active</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <div class="text-center">
+                                            <i class="fas fa-shield-alt fa-2x text-warning mb-2"></i>
+                                            <h6>Security</h6>
+                                            <span class="badge bg-warning">Monitoring</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <%- include('../partials/footer') %>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Socket.IO -->
+    <script src="/socket.io/socket.io.js"></script>
+    <!-- Custom JS -->
+    <script src="/public/js/main.js"></script>
+
+    <script>
+    // Activity Chart
+    const activityCtx = document.getElementById('activityChart').getContext('2d');
+    const activityChart = new Chart(activityCtx, {
+        type: 'line',
+        data: {
+            labels: <%= JSON.stringify(chartData.activityLabels || []) %>,
+            datasets: [
+                {
+                    label: 'New Users',
+                    data: <%= JSON.stringify(chartData.newUsers || []) %>,
+                    borderColor: '#0d6efd',
+                    backgroundColor: '#0d6efd20',
+                    tension: 0.4
+                },
+                {
+                    label: 'New Items',
+                    data: <%= JSON.stringify(chartData.newItems || []) %>,
+                    borderColor: '#198754',
+                    backgroundColor: '#19875420',
+                    tension: 0.4
+                },
+                {
+                    label: 'Completed Trades',
+                    data: <%= JSON.stringify(chartData.completedTrades || []) %>,
+                    borderColor: '#ffc107',
+                    backgroundColor: '#ffc10720',
+                    tension: 0.4
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            },
+            plugins: {
+                legend: {
+                    position: 'top'
+                }
+            }
+        }
+    });
+
+    // Categories Chart
+    const categoriesCtx = document.getElementById('categoriesChart').getContext('2d');
+    const categoriesChart = new Chart(categoriesCtx, {
+        type: 'doughnut',
+        data: {
+            labels: <%= JSON.stringify(chartData.categoryLabels || ['Electronics', 'Clothing', 'Books', 'Others']) %>,
+            datasets: [{
+                data: <%= JSON.stringify(chartData.categoryData || [45, 25, 15, 15]) %>,
+                backgroundColor: [
+                    '#0d6efd',
+                    '#198754',
+                    '#ffc107',
+                    '#dc3545'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+
+    // Additional admin dashboard functionality can be added here
+
+    // Period selector for charts
+    document.querySelectorAll('[data-period]').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('[data-period]').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+
+            const period = this.dataset.period;
+            // Update charts based on period
+            updateCharts(period);
+        });
+    });
+
+    function updateCharts(period) {
+        fetch(`/api/admin/chart-data?period=${period}`, {
+            headers: {
+                'Authorization': 'Bearer ' + localStorage.getItem('token')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            activityChart.data.labels = data.activityLabels;
+            activityChart.data.datasets[0].data = data.newUsers;
+            activityChart.data.datasets[1].data = data.newItems;
+            activityChart.data.datasets[2].data = data.completedTrades;
+            activityChart.update();
+        })
+        .catch(error => {
+            console.error('Error updating charts:', error);
+        });
+    }
+
+    // Auto-refresh dashboard every 5 minutes
+    setInterval(() => {
+        window.location.reload();
+    }, 300000);
+
+    // Real-time updates via Socket.IO
+    const socket = io();
+    socket.emit('join_admin_room', {
+        token: localStorage.getItem('token')
+    });
+
+    socket.on('admin_notification', function(data) {
+        // Show notification
+        const toast = document.createElement('div');
+        toast.className = 'toast position-fixed top-0 end-0 m-3';
+        toast.innerHTML = `
+            <div class="toast-header">
+                <strong class="me-auto">System Notification</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body">
+                ${data.message}
+            </div>
+        `;
+        document.body.appendChild(toast);
+        new bootstrap.Toast(toast).show();
+    });
+    </script>
+</body>
+</html>

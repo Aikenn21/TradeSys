@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Info - Trading System</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/public/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <%- include('../partials/navbar') %>
+
+    <!-- Flash Messages -->
+    <%- include('../partials/messages') %>
+
+    <!-- Main Content -->
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h6 class="mb-0">
+                            <i class="fas fa-user me-2"></i>
+                            User Menu
+                        </h6>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        <a href="/user" class="list-group-item list-group-item-action">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                        <a href="/user/global-offers" class="list-group-item list-group-item-action">
+                            <i class="fas fa-globe me-2"></i>Global Trading Offers
+                        </a>
+                        <a href="/user/my-offers" class="list-group-item list-group-item-action">
+                            <i class="fas fa-box me-2"></i>My Inventory Offers
+                        </a>
+                        <a href="/user/create-offer" class="list-group-item list-group-item-action">
+                            <i class="fas fa-plus me-2"></i>Create Item Offer
+                        </a>
+                        <a href="/user/profile" class="list-group-item list-group-item-action active">
+                            <i class="fas fa-user-edit me-2"></i>Profile Info
+                        </a>
+                        <a href="/user/chat" class="list-group-item list-group-item-action">
+                            <i class="fas fa-comments me-2"></i>Chat Sessions
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h1 class="h2 mb-3">
+                            <i class="fas fa-user-edit me-2"></i>
+                            Profile Information
+                        </h1>
+                        <p class="text-muted">Manage your account information and preferences</p>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Profile Form -->
+                    <div class="col-lg-8">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-user me-2"></i>
+                                    Personal Information
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="profileForm">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="firstName" class="form-label">First Name *</label>
+                                            <input type="text" class="form-control" id="firstName" name="firstName" value="<%= user.firstName %>" required maxlength="50">
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="lastName" class="form-label">Last Name *</label>
+                                            <input type="text" class="form-control" id="lastName" name="lastName" value="<%= user.lastName %>" required maxlength="50">
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="username" class="form-label">Username *</label>
+                                        <input type="text" class="form-control" id="username" name="username" value="<%= user.username %>" required maxlength="20" pattern="[a-zA-Z0-9_]+">
+                                        <div class="form-text">Username can only contain letters, numbers, and underscores</div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="email" class="form-label">Email Address</label>
+                                        <input type="email" class="form-control" id="email" value="<%= user.email %>" disabled>
+                                        <div class="form-text">Email cannot be changed. Contact support if you need to update it.</div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="cellphone" class="form-label">Cellphone Number *</label>
+                                        <input type="tel" class="form-control" id="cellphone" name="cellphone" value="<%= user.cellphone || '' %>" required>
+                                        <div class="form-text">Used for account verification and trade notifications</div>
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <label for="avatar" class="form-label">Profile Picture</label>
+                                        <input type="file" class="form-control" id="avatar" name="avatar" accept="image/*">
+                                        <div class="form-text">Upload a profile picture (JPEG, PNG, max 2MB)</div>
+                                    </div>
+
+                                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                        <button type="button" class="btn btn-outline-secondary me-md-2" onclick="resetForm()">
+                                            <i class="fas fa-undo me-2"></i>Reset
+                                        </button>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-save me-2"></i>Update Profile
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Change Password Section -->
+                        <div class="card border-0 shadow-sm mt-4">
+                            <div class="card-header bg-warning text-dark">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-lock me-2"></i>
+                                    Change Password
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="passwordForm">
+                                    <div class="mb-3">
+                                        <label for="currentPassword" class="form-label">Current Password *</label>
+                                        <div class="input-group">
+                                            <input type="password" class="form-control" id="currentPassword" name="currentPassword" required>
+                                            <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('currentPassword')">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="newPassword" class="form-label">New Password *</label>
+                                        <div class="input-group">
+                                            <input type="password" class="form-control" id="newPassword" name="newPassword" required minlength="6">
+                                            <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('newPassword')">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                        <div class="form-text">Password must be at least 6 characters long</div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="confirmPassword" class="form-label">Confirm New Password *</label>
+                                        <div class="input-group">
+                                            <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" required>
+                                            <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('confirmPassword')">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-warning">
+                                            <i class="fas fa-key me-2"></i>Change Password
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profile Sidebar -->
+                    <div class="col-lg-4">
+                        <!-- Current Profile -->
+                        <div class="card border-0 shadow-sm mb-4">
+                            <div class="card-header bg-primary text-white text-center">
+                                <h6 class="mb-0">Current Profile</h6>
+                            </div>
+                            <div class="card-body text-center">
+                                <% if (user.avatar) { %>
+                                    <img src="<%= user.avatar %>" class="rounded-circle mb-3" style="width: 120px; height: 120px; object-fit: cover;" alt="Profile Picture">
+                                <% } else { %>
+                                    <div class="bg-primary bg-opacity-10 rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 120px; height: 120px;">
+                                        <i class="fas fa-user fa-3x text-primary"></i>
+                                    </div>
+                                <% } %>
+
+                                <h5 class="mb-1"><%= user.firstName %> <%= user.lastName %></h5>
+                                <p class="text-muted mb-2">@<%= user.username %></p>
+                                <span class="badge bg-<%= user.role === 'ADMIN' ? 'warning' : 'primary' %> mb-3">
+                                    <%= user.role %>
+                                </span>
+
+                                <div class="text-start">
+                                    <small class="text-muted d-block">
+                                        <i class="fas fa-envelope me-2"></i><%= user.email %>
+                                    </small>
+                                    <% if (user.cellphone) { %>
+                                        <small class="text-muted d-block">
+                                            <i class="fas fa-phone me-2"></i><%= user.cellphone %>
+                                        </small>
+                                    <% } %>
+                                    <small class="text-muted d-block">
+                                        <i class="fas fa-calendar me-2"></i>Joined <%= new Date(user.createdAt).toLocaleDateString() %>
+                                    </small>                                    
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Account Statistics -->
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-info text-white">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-chart-bar me-2"></i>
+                                    Account Statistics
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Items Listed:</span>
+                                    <strong><%= stats.totalItems || 0 %></strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Active Items:</span>
+                                    <strong class="text-success"><%= stats.activeItems || 0 %></strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Total Trades:</span>
+                                    <strong><%= stats.totalTrades || 0 %></strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Completed Trades:</span>
+                                    <strong class="text-success"><%= stats.completedTrades || 0 %></strong>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span>Success Rate:</span>
+                                    <strong class="text-primary">
+                                        <%= stats.totalTrades > 0 ? Math.round((stats.completedTrades / stats.totalTrades) * 100) : 0 %>%
+                                    </strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <%- include('../partials/footer') %>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Socket.IO -->
+    <script src="/socket.io/socket.io.js"></script>
+    <!-- Custom JS -->
+    <script src="/public/js/main.js"></script>
+
+    <script>
+    // Store original values
+    const originalValues = {
+        firstName: document.getElementById('firstName').value,
+        lastName: document.getElementById('lastName').value,
+        username: document.getElementById('username').value,
+        cellphone: document.getElementById('cellphone').value
+    };
+
+    // Reset form to original values
+    function resetForm() {
+        Object.keys(originalValues).forEach(key => {
+            document.getElementById(key).value = originalValues[key];
+        });
+        document.getElementById('avatar').value = '';
+    }
+
+    // Toggle password visibility
+    function togglePassword(fieldId) {
+        const field = document.getElementById(fieldId);
+        const button = field.nextElementSibling;
+        const icon = button.querySelector('i');
+
+        if (field.type === 'password') {
+            field.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            field.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+
+    // Profile form submission
+    document.getElementById('profileForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const formData = new FormData(this);
+
+        // Show loading state
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Updating...';
+        submitBtn.disabled = true;
+
+        fetch('/api/auth/profile', {
+            method: 'PUT',
+            headers: {
+                'Authorization': 'Bearer ' + localStorage.getItem('token')
+            },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.user) {
+                alert('Profile updated successfully!');
+                localStorage.setItem('user', JSON.stringify(result.user));
+                window.location.reload();
+            } else {
+                throw new Error(result.error || 'Failed to update profile');
+            }
+        })
+        .catch(error => {
+            console.error('Profile update error:', error);
+            alert('Failed to update profile: ' + error.message);
+
+            // Reset button
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        });
+    });
+
+    // Password form submission
+    document.getElementById('passwordForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const newPassword = document.getElementById('newPassword').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+
+        if (newPassword !== confirmPassword) {
+            alert('New passwords do not match!');
+            return;
+        }
+
+        const formData = new FormData(this);
+        const data = Object.fromEntries(formData);
+
+        // Show loading state
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Changing...';
+        submitBtn.disabled = true;
+
+        fetch('/api/auth/change-password', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + localStorage.getItem('token')
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.message) {
+                alert('Password changed successfully!');
+                this.reset();
+            } else {
+                throw new Error(result.error || 'Failed to change password');
+            }
+        })
+        .catch(error => {
+            console.error('Password change error:', error);
+            alert('Failed to change password: ' + error.message);
+        })
+        .finally(() => {
+            // Reset button
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        });
+    });
+
+    // Username validation
+    document.getElementById('username').addEventListener('input', function() {
+        const username = this.value;
+        const pattern = /^[a-zA-Z0-9_]+$/;
+
+        if (username.length > 0 && (!pattern.test(username) || username.length < 3 || username.length > 20)) {
+            this.classList.add('is-invalid');
+        } else {
+            this.classList.remove('is-invalid');
+        }
+    });
+
+    // Phone number formatting (basic)
+    document.getElementById('cellphone').addEventListener('input', function() {
+        let value = this.value.replace(/\D/g, '');
+        if (value.startsWith('63')) {
+            value = '+' + value;
+        } else if (value.startsWith('9') && value.length === 10) {
+            value = '+63 ' + value;
+        }
+        this.value = value;
+    });
+    </script>
+</body>
+</html>

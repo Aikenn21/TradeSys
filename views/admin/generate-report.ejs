@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate Report - Admin Panel</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/public/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <%- include('../partials/navbar') %>
+
+    <!-- Flash Messages -->
+    <%- include('../partials/messages') %>
+
+    <!-- Main Content -->
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-warning text-dark">
+                        <h6 class="mb-0">
+                            <i class="fas fa-shield-alt me-2"></i>
+                            Admin Panel
+                        </h6>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        <a href="/admin" class="list-group-item list-group-item-action">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                        <a href="/admin/manage-accounts" class="list-group-item list-group-item-action">
+                            <i class="fas fa-users me-2"></i>Manage Accounts
+                        </a>
+                        <a href="/admin/manage-items" class="list-group-item list-group-item-action">
+                            <i class="fas fa-box me-2"></i>Manage Items
+                        </a>
+                        <a href="/admin/manage-trades" class="list-group-item list-group-item-action">
+                            <i class="fas fa-handshake me-2"></i>Manage Trades
+                        </a>
+                        <a href="/admin/generate-report" class="list-group-item list-group-item-action active">
+                            <i class="fas fa-chart-bar me-2"></i>Generate Report
+                        </a>
+                        <a href="/admin/send-broadcast" class="list-group-item list-group-item-action">
+                            <i class="fas fa-bullhorn me-2"></i>Send Broadcast
+                        </a>
+                        <a href="/admin/system-settings" class="list-group-item list-group-item-action">
+                            <i class="fas fa-cogs me-2"></i>System Settings
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10">
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <h1 class="h2 mb-3">
+                            <i class="fas fa-chart-bar me-2"></i>
+                            Generate Reports
+                        </h1>
+                        <p class="text-muted">Generate detailed system reports for analysis and documentation</p>
+                    </div>
+                </div>
+
+                <!-- Report Generation Form -->
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-file-alt me-2"></i>
+                                    Report Configuration
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="reportForm">
+                                    <!-- Report Type -->
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="reportType" class="form-label">Report Type *</label>
+                                            <select class="form-select" id="reportType" name="reportType" required>
+                                                <option value="">Select report type</option>
+                                                <option value="users">User Activity Report</option>
+                                                <option value="items">Items Report</option>
+                                                <option value="trades">Trading Report</option>
+                                                <option value="financial">Financial Report</option>
+                                                <option value="system">System Performance Report</option>
+                                                <option value="comprehensive">Comprehensive Report</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="format" class="form-label">Report Format *</label>
+                                            <select class="form-select" id="format" name="format" required>
+                                                <option value="pdf">PDF Document</option>
+                                                <option value="excel">Excel Spreadsheet</option>
+                                                <option value="csv">CSV File</option>
+                                                <option value="json">JSON Data</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <!-- Date Range -->
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="startDate" class="form-label">Start Date *</label>
+                                            <input type="date" class="form-control" id="startDate" name="startDate" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="endDate" class="form-label">End Date *</label>
+                                            <input type="date" class="form-control" id="endDate" name="endDate" required>
+                                        </div>
+                                    </div>
+
+                                    <!-- Quick Date Ranges -->
+                                    <div class="row mb-3">
+                                        <div class="col-12">
+                                            <label class="form-label">Quick Date Ranges</label>
+                                            <div class="btn-group w-100" role="group">
+                                                <button type="button" class="btn btn-outline-secondary" onclick="setDateRange('today')">Today</button>
+                                                <button type="button" class="btn btn-outline-secondary" onclick="setDateRange('week')">This Week</button>
+                                                <button type="button" class="btn btn-outline-secondary" onclick="setDateRange('month')">This Month</button>
+                                                <button type="button" class="btn btn-outline-secondary" onclick="setDateRange('quarter')">This Quarter</button>
+                                                <button type="button" class="btn btn-outline-secondary" onclick="setDateRange('year')">This Year</button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Report Options -->
+                                    <div id="reportOptions" class="mb-3" style="display: none;">
+                                        <label class="form-label">Report Options</label>
+                                        <div id="optionsContainer">
+                                            <!-- Dynamic options will be loaded here -->
+                                        </div>
+                                    </div>
+
+                                    <!-- Additional Filters -->
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="includeInactive" class="form-label">Include Inactive Records</label>
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox" id="includeInactive" name="includeInactive">
+                                                <label class="form-check-label" for="includeInactive">
+                                                    Include inactive users/items
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="groupBy" class="form-label">Group Data By</label>
+                                            <select class="form-select" id="groupBy" name="groupBy">
+                                                <option value="">No grouping</option>
+                                                <option value="day">Daily</option>
+                                                <option value="week">Weekly</option>
+                                                <option value="month">Monthly</option>
+                                                <option value="quarter">Quarterly</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <!-- Generate Button -->
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <button type="submit" class="btn btn-primary btn-lg">
+                                                <i class="fas fa-download me-2"></i>
+                                                Generate Report
+                                            </button>
+                                            <button type="button" class="btn btn-outline-secondary btn-lg ms-2" onclick="previewReport()">
+                                                <i class="fas fa-eye me-2"></i>
+                                                Preview
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Report Preview / Recent Reports -->
+                    <div class="col-lg-4">
+                        <!-- Recent Reports -->
+                        <div class="card border-0 shadow-sm mb-4">
+                            <div class="card-header bg-success text-white">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-history me-2"></i>
+                                    Recent Reports
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="list-group list-group-flush">
+                                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">User Activity Report</h6>
+                                            <small class="text-muted">2024-01-15 10:30 AM</small>
+                                        </div>
+                                        <a href="#" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-download"></i>
+                                        </a>
+                                    </div>
+                                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">Financial Report</h6>
+                                            <small class="text-muted">2024-01-14 2:15 PM</small>
+                                        </div>
+                                        <a href="#" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-download"></i>
+                                        </a>
+                                    </div>
+                                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">Trading Report</h6>
+                                            <small class="text-muted">2024-01-13 9:45 AM</small>
+                                        </div>
+                                        <a href="#" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-download"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Report Templates -->
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-info text-white">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-save me-2"></i>
+                                    Report Templates
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-outline-info" onclick="loadTemplate('monthly')">
+                                        <i class="fas fa-calendar me-2"></i>Monthly Summary
+                                    </button>
+                                    <button class="btn btn-outline-info" onclick="loadTemplate('quarterly')">
+                                        <i class="fas fa-chart-line me-2"></i>Quarterly Business
+                                    </button>
+                                    <button class="btn btn-outline-info" onclick="loadTemplate('annual')">
+                                        <i class="fas fa-calendar-alt me-2"></i>Annual Report
+                                    </button>
+                                    <button class="btn btn-outline-info" onclick="loadTemplate('custom')">
+                                        <i class="fas fa-cog me-2"></i>Custom Template
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <%- include('../partials/footer') %>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Socket.IO -->
+    <script src="/socket.io/socket.io.js"></script>
+    <!-- Custom JS -->
+    <script src="/public/js/main.js"></script>
+
+    <script>
+    // Set default date range to current month
+    document.addEventListener('DOMContentLoaded', function() {
+        const today = new Date();
+        const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+
+        document.getElementById('startDate').value = firstDay.toISOString().split('T')[0];
+        document.getElementById('endDate').value = today.toISOString().split('T')[0];
+    });
+
+    // Report type change handler
+    document.getElementById('reportType').addEventListener('change', function() {
+        const reportType = this.value;
+        const optionsContainer = document.getElementById('optionsContainer');
+        const reportOptions = document.getElementById('reportOptions');
+
+        if (reportType) {
+            reportOptions.style.display = 'block';
+            loadReportOptions(reportType);
+        } else {
+            reportOptions.style.display = 'none';
+        }
+    });
+
+    // Load report-specific options
+    function loadReportOptions(reportType) {
+        const optionsContainer = document.getElementById('optionsContainer');
+        let optionsHTML = '';
+
+        switch (reportType) {
+            case 'users':
+                optionsHTML = `
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="includeLoginStats" name="options" value="loginStats">
+                        <label class="form-check-label" for="includeLoginStats">Include login statistics</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="includeUserActivity" name="options" value="userActivity">
+                        <label class="form-check-label" for="includeUserActivity">Include user activity metrics</label>
+                    </div>
+                `;
+                break;
+            case 'items':
+                optionsHTML = `
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="includeImages" name="options" value="images">
+                        <label class="form-check-label" for="includeImages">Include item images</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="includeCondition" name="options" value="condition">
+                        <label class="form-check-label" for="includeCondition">Group by condition</label>
+                    </div>
+                `;
+                break;
+            case 'trades':
+                optionsHTML = `
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="includeTradeHistory" name="options" value="tradeHistory">
+                        <label class="form-check-label" for="includeTradeHistory">Include complete trade history</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="includeSuccess" name="options" value="successRate">
+                        <label class="form-check-label" for="includeSuccess">Include success rates</label>
+                    </div>
+                `;
+                break;
+            case 'financial':
+                optionsHTML = `
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="includeFees" name="options" value="fees">
+                        <label class="form-check-label" for="includeFees">Include trading fees breakdown</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="includePayment" name="options" value="paymentMethods">
+                        <label class="form-check-label" for="includePayment">Group by payment methods</label>
+                    </div>
+                `;
+                break;
+        }
+
+        optionsContainer.innerHTML = optionsHTML;
+    }
+
+    // Quick date range functions
+    function setDateRange(range) {
+        const today = new Date();
+        const startDate = document.getElementById('startDate');
+        const endDate = document.getElementById('endDate');
+
+        switch (range) {
+            case 'today':
+                startDate.value = today.toISOString().split('T')[0];
+                endDate.value = today.toISOString().split('T')[0];
+                break;
+            case 'week':
+                const weekStart = new Date(today.setDate(today.getDate() - today.getDay()));
+                startDate.value = weekStart.toISOString().split('T')[0];
+                endDate.value = new Date().toISOString().split('T')[0];
+                break;
+            case 'month':
+                const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+                startDate.value = monthStart.toISOString().split('T')[0];
+                endDate.value = new Date().toISOString().split('T')[0];
+                break;
+            case 'quarter':
+                const quarter = Math.floor(today.getMonth() / 3);
+                const quarterStart = new Date(today.getFullYear(), quarter * 3, 1);
+                startDate.value = quarterStart.toISOString().split('T')[0];
+                endDate.value = new Date().toISOString().split('T')[0];
+                break;
+            case 'year':
+                const yearStart = new Date(today.getFullYear(), 0, 1);
+                startDate.value = yearStart.toISOString().split('T')[0];
+                endDate.value = new Date().toISOString().split('T')[0];
+                break;
+        }
+    }
+
+    // Form submission
+    document.getElementById('reportForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const formData = new FormData(this);
+        const reportData = Object.fromEntries(formData);
+
+        // Collect selected options
+        const options = [];
+        this.querySelectorAll('input[name="options"]:checked').forEach(option => {
+            options.push(option.value);
+        });
+        reportData.options = options;
+
+        // Show loading state
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Generating...';
+        submitBtn.disabled = true;
+
+        fetch('/api/admin/reports/generate', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + localStorage.getItem('token')
+            },
+            body: JSON.stringify(reportData)
+        })
+        .then(response => {
+            if (response.ok) {
+                return response.blob();
+            }
+            throw new Error('Failed to generate report');
+        })
+        .then(blob => {
+            // Download the file
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${reportData.reportType}-report-${new Date().toISOString().split('T')[0]}.${reportData.format}`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+
+            alert('Report generated successfully!');
+        })
+        .catch(error => {
+            console.error('Generate report error:', error);
+            alert('Failed to generate report: ' + error.message);
+        })
+        .finally(() => {
+            // Reset button
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        });
+    });
+
+    // Preview report
+    function previewReport() {
+        alert('Report preview functionality would be implemented here');
+    }
+
+    // Load template
+    function loadTemplate(templateType) {
+        switch (templateType) {
+            case 'monthly':
+                document.getElementById('reportType').value = 'comprehensive';
+                setDateRange('month');
+                document.getElementById('format').value = 'pdf';
+                document.getElementById('groupBy').value = 'day';
+                break;
+            case 'quarterly':
+                document.getElementById('reportType').value = 'financial';
+                setDateRange('quarter');
+                document.getElementById('format').value = 'excel';
+                document.getElementById('groupBy').value = 'month';
+                break;
+            case 'annual':
+                document.getElementById('reportType').value = 'comprehensive';
+                setDateRange('year');
+                document.getElementById('format').value = 'pdf';
+                document.getElementById('groupBy').value = 'quarter';
+                break;
+            default:
+                alert('Custom template builder would be implemented here');
+        }
+
+        // Trigger change event to load options
+        document.getElementById('reportType').dispatchEvent(new Event('change'));
+    }
+    </script>
+</body>
+</html>

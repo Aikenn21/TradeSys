@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Trade Request - Trading System</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/public/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <%- include('../partials/navbar') %>
+
+    <!-- Flash Messages -->
+    <%- include('../partials/messages') %>
+
+    <!-- Main Content -->
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h6 class="mb-0">
+                            <i class="fas fa-user me-2"></i>
+                            User Menu
+                        </h6>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        <a href="/dashboard" class="list-group-item list-group-item-action">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                        <a href="/items" class="list-group-item list-group-item-action">
+                            <i class="fas fa-globe me-2"></i>Browse Items
+                        </a>
+                        <a href="/items/my-items" class="list-group-item list-group-item-action">
+                            <i class="fas fa-box me-2"></i>My Items
+                        </a>
+                        <a href="/items/create" class="list-group-item list-group-item-action">
+                            <i class="fas fa-plus me-2"></i>Create Item
+                        </a>
+                        <a href="/trades" class="list-group-item list-group-item-action active">
+                            <i class="fas fa-handshake me-2"></i>My Trades
+                        </a>
+                        <a href="/profile" class="list-group-item list-group-item-action">
+                            <i class="fas fa-user-edit me-2"></i>Profile
+                        </a>
+                        <a href="/chat" class="list-group-item list-group-item-action">
+                            <i class="fas fa-comments me-2"></i>Chat
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10">
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <h1 class="h2 mb-3">
+                            <i class="fas fa-handshake me-2"></i>
+                            Create Trade Request
+                        </h1>
+                        <p class="text-muted">Request to trade for this item</p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <a href="/items/<%= item.id %>" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>
+                            Back to Item
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Item Details -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-box me-2"></i>
+                                    Item Details
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <h4><%= item.title %></h4>
+                                        <p class="text-muted mb-3"><%= item.description %></p>
+
+                                        <div class="row">
+                                            <div class="col-sm-6">
+                                                <strong>Price:</strong> ₱<%= item.price.toLocaleString() %>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <strong>Condition:</strong> <%= item.condition %>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <strong>Trading Fee:</strong> ₱<%= item.tradingFee %>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <strong>Payment Type:</strong> <%= item.paymentType %>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="text-center">
+                                            <h5>Seller Information</h5>
+                                            <div class="d-flex align-items-center justify-content-center mb-2">
+                                                <% if (item.user.avatar) { %>
+                                                    <img src="<%= item.user.avatar %>" alt="<%= item.user.username %>" class="rounded-circle me-2" width="40" height="40">
+                                                <% } else { %>
+                                                    <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 40px; height: 40px;">
+                                                        <i class="fas fa-user text-white"></i>
+                                                    </div>
+                                                <% } %>
+                                                <div class="text-start">
+                                                    <strong><%= item.user.username %></strong><br>
+                                                    <small class="text-muted"><%= item.user.firstName %> <%= item.user.lastName %></small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trade Request Form -->
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-success text-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-handshake me-2"></i>
+                                    Trade Request Details
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <form method="POST" action="/trades/create">
+                                    <input type="hidden" name="itemId" value="<%= item.id %>">
+
+                                    <div class="mb-4">
+                                        <label for="message" class="form-label">Message to Seller</label>
+                                        <textarea class="form-control" id="message" name="message" rows="4" placeholder="Hi, I'm interested in your item. Please let me know if it's still available.">Hi, I'm interested in your <%= item.title %>. Please let me know if it's still available for trade.</textarea>
+                                        <div class="form-text">Include any questions or additional information about the trade</div>
+                                    </div>
+
+                                    <!-- Trade Summary -->
+                                    <div class="card bg-light mb-4">
+                                        <div class="card-body">
+                                            <h6 class="card-title">Trade Summary</h6>
+                                            <div class="row">
+                                                <div class="col-sm-6">
+                                                    <div class="d-flex justify-content-between">
+                                                        <span>Item Price:</span>
+                                                        <strong>₱<%= item.price.toLocaleString() %></strong>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-6">
+                                                    <div class="d-flex justify-content-between">
+                                                        <span>Trading Fee:</span>
+                                                        <strong>₱<%= item.tradingFee %></strong>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <hr>
+                                            <div class="d-flex justify-content-between">
+                                                <span><strong>Total Amount:</strong></span>
+                                                <strong class="text-primary">₱<%= (item.price + item.tradingFee).toLocaleString() %></strong>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Action Buttons -->
+                                    <div class="d-flex gap-2">
+                                        <button type="submit" class="btn btn-primary btn-lg">
+                                            <i class="fas fa-handshake me-2"></i>
+                                            Send Trade Request
+                                        </button>
+                                        <a href="/items/<%= item.id %>" class="btn btn-outline-secondary">
+                                            <i class="fas fa-times me-2"></i>
+                                            Cancel
+                                        </a>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Trade Information -->
+                    <div class="col-lg-4">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-info text-white">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    How Trading Works
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <ol class="mb-0">
+                                    <li class="mb-2">
+                                        <strong>Send Request:</strong> Submit your trade request with a message
+                                    </li>
+                                    <li class="mb-2">
+                                        <strong>Wait for Response:</strong> The seller will review and respond
+                                    </li>
+                                    <li class="mb-2">
+                                        <strong>Negotiate:</strong> Use chat to discuss trade details
+                                    </li>
+                                    <li class="mb-2">
+                                        <strong>Complete Trade:</strong> Meet up or arrange delivery
+                                    </li>
+                                    <li class="mb-0">
+                                        <strong>Confirm:</strong> Mark trade as completed
+                                    </li>
+                                </ol>
+                            </div>
+                        </div>
+
+                        <div class="card border-0 shadow-sm mt-3">
+                            <div class="card-header bg-warning text-dark">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    Important Notes
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <ul class="mb-0">
+                                    <li class="mb-2">Trading fees are collected only when trade is completed</li>
+                                    <li class="mb-2">You can cancel your request anytime before acceptance</li>
+                                    <li class="mb-2">Be honest and respectful in your communications</li>
+                                    <li class="mb-0">Report any suspicious activity to admin</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <%- include('../partials/footer') %>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Socket.IO -->
+    <script src="/socket.io/socket.io.js"></script>
+    <!-- Custom JS -->
+    <script src="/public/js/main.js"></script>
+</body>
+</html>
